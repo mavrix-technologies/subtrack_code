@@ -1,6 +1,7 @@
 import { useCurrency } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
 import { Expense } from '@/store/useExpenseStore';
+import { tokens } from '@/constants/design-tokens';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from 'react-native-paper';
@@ -46,6 +47,7 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
   onRemind,
 }) => {
   const { palette } = useTheme();
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
   const { formatAmount } = useCurrency();
   const iconName = getCategoryIcon(expense.category);
   const color = getCategoryColor(expense.category);
@@ -63,12 +65,12 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
   if (!isExpanded) {
     return (
       <Pressable
-        style={[styles.container, { backgroundColor: palette.surface, borderColor: palette.line }]}
+        style={[styles.container, { backgroundColor: palette.surface, borderColor: highlightRim }]}
         onPress={onToggle}
       >
         <View style={styles.left}>
-          <View style={styles.iconBox}>
-            <Icon source={iconName} size={24} color={color} />
+          <View style={[styles.iconBox, { backgroundColor: palette.surface, borderColor: highlightRim }]}>
+            <Icon source={iconName} size={22} color={color} />
           </View>
           <View style={styles.body}>
             <Text style={[styles.name, { color: palette.text }]} numberOfLines={1}>{expense.name}</Text>
@@ -98,12 +100,12 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
 
   return (
     <Pressable
-      style={[styles.expandedCard, { backgroundColor: palette.surface, borderColor: palette.line }]}
+      style={[styles.expandedCard, { backgroundColor: palette.surface, borderColor: highlightRim }]}
       onPress={onToggle}
     >
       <View style={styles.expandedTop}>
         <View style={styles.left}>
-          <View style={[styles.expandedIconBox, { backgroundColor: `${color}18` }]}>
+          <View style={[styles.expandedIconBox, { backgroundColor: palette.surface, borderColor: highlightRim }]}>
             <Icon source={iconName} size={22} color={color} />
           </View>
           <View style={styles.body}>
@@ -153,7 +155,11 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
 
         <View style={styles.actionsRow}>
           <Pressable
-            style={[styles.actionBtn, { borderColor: palette.line, backgroundColor: palette.background }]}
+            style={({ pressed }) => [
+              styles.actionBtn,
+              { backgroundColor: palette.surface, borderColor: highlightRim },
+              pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
+            ]}
             onPress={(e) => { e.stopPropagation(); onOpenDetails?.(); }}
           >
             <Icon source="open-in-new" size={16} color={palette.text} />
@@ -162,7 +168,11 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
 
           {expense.isSplit && onOpenInvoice ? (
             <Pressable
-              style={[styles.actionBtn, { borderColor: `${palette.primary}55`, backgroundColor: `${palette.primary}10` }]}
+              style={({ pressed }) => [
+                styles.actionBtn,
+                { backgroundColor: palette.surface, borderColor: highlightRim },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
+              ]}
               onPress={(e) => { e.stopPropagation(); onOpenInvoice(); }}
             >
               <Icon source="receipt-text-outline" size={16} color={palette.primary} />
@@ -171,7 +181,11 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
           ) : null}
           {expense.isSplit && onRemind ? (
             <Pressable
-              style={[styles.actionBtn, { borderColor: `${palette.warning ?? '#F59E0B'}55`, backgroundColor: `${palette.warning ?? '#F59E0B'}12` }]}
+              style={({ pressed }) => [
+                styles.actionBtn,
+                { backgroundColor: palette.surface, borderColor: highlightRim },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
+              ]}
               onPress={(e) => { e.stopPropagation(); onRemind(); }}
             >
               <Icon source="bell-ring-outline" size={16} color={palette.warning ?? '#F59E0B'} />
@@ -190,29 +204,34 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
+    ...tokens.shadows.claySubtle,
   },
   left: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 14,
     flex: 1,
     minWidth: 0,
   },
   iconBox: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
+    borderRadius: tokens.layout.squircleRadius,
+    borderWidth: tokens.border.width,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   name: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 3,
   },
   date: {
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '600',
   },
   body: {
     flex: 1,
@@ -224,12 +243,13 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '900',
   },
   expandedCard: {
     padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
+    ...tokens.shadows.clayCard,
   },
   expandedTop: {
     flexDirection: 'row',
@@ -238,16 +258,18 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   expandedIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: tokens.layout.squircleRadius,
+    borderWidth: tokens.border.width,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   detailsBlock: {
     marginTop: 14,
     paddingTop: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: tokens.border.width,
     gap: 10,
   },
   detailRow: {
@@ -256,8 +278,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   detailLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     flexShrink: 0,
@@ -267,32 +289,36 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     textAlign: 'right',
   },
   detailSub: {
     fontSize: 12,
     marginTop: 2,
     textAlign: 'right',
-    fontWeight: '500',
+    fontWeight: '600',
   },
   actionsRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
     marginTop: 14,
+    flexWrap: 'nowrap',
   },
   actionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderRadius: 14,
+    gap: 5,
+    borderWidth: tokens.border.width,
+    borderRadius: tokens.radius.button,
     paddingVertical: 10,
+    paddingHorizontal: 8,
+    minWidth: 64,
+    ...tokens.shadows.claySubtle,
   },
   actionTxt: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12.5,
+    fontWeight: '800',
   },
 });

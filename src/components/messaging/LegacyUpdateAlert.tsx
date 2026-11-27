@@ -59,10 +59,18 @@ export function LegacyUpdateAlert() {
     try {
       return listenToUpdateAlertCampaign(
         (nextCampaign) => setCampaign(nextCampaign || DEFAULT_UPDATE_ALERT),
-        (error) => console.warn('Update alert sync failed:', error)
+        (error) => {
+          const msg = error?.message || String(error);
+          if (!msg.includes('permission') && !msg.includes('insufficient')) {
+            console.warn('Update alert sync failed:', error);
+          }
+        }
       );
-    } catch (error) {
-      console.warn('Update alert sync failed:', error);
+    } catch (error: any) {
+      const msg = error?.message || String(error);
+      if (!msg.includes('permission') && !msg.includes('insufficient')) {
+        console.warn('Update alert sync failed:', error);
+      }
     }
   }, []);
 

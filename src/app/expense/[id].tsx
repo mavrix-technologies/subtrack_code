@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { useCurrency } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
 import { isExpenseReminderConfigured, scheduleSplitReminderAlarm, sendSplitExpenseReminderEmail } from '@/services/expenseReminder';
@@ -42,10 +44,10 @@ export default function ExpenseDetailScreen() {
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
   const styles = useMemo(() => createStyles(palette), [palette]);
   const actionTones = {
-    remindBg: theme === 'dark' ? '#422006' : '#FEF3C7',
-    remindBorder: '#D97706',
-    remindFg: theme === 'dark' ? '#FDE68A' : '#92400E',
-    deleteBg: theme === 'dark' ? '#3F1F1F' : '#FEE2E2',
+    remindBg: palette.surface,
+    remindBorder: palette.border,
+    remindFg: palette.warning ?? '#F59E0B',
+    deleteBg: palette.surface,
   };
   const { expenses } = useExpenseStore();
   const { formatAmount, currency } = useCurrency();
@@ -130,17 +132,23 @@ export default function ExpenseDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
-        <Pressable onPress={() => router.back()} style={styles.iconButton} hitSlop={10}>
-          <Icon source="chevron-left" size={28} color={palette.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Expense</Text>
-        <Pressable
-          onPress={() => router.push(`/expense/edit/${expense.id}`)}
-          style={[styles.editBtn, { backgroundColor: palette.surface, borderColor: palette.line }]}
-        >
-          <Text style={[styles.editBtnText, { color: palette.text }]}>Edit</Text>
-        </Pressable>
+      <View style={{ paddingTop: insets.top, backgroundColor: palette.background, zIndex: 10 }}>
+        <ScreenHeader
+          title="Expense"
+          rightAction={
+            <Pressable
+              onPress={() => router.push(`/expense/edit/${expense.id}`)}
+              style={({ pressed }) => [
+                styles.editBtn,
+                pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Edit expense"
+            >
+              <Text style={styles.editBtnText}>Edit</Text>
+            </Pressable>
+          }
+        />
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) + 28 }]} showsVerticalScrollIndicator={false}>
@@ -172,7 +180,12 @@ export default function ExpenseDetailScreen() {
               </View>
               <Pressable
                 onPress={() => router.push(`/expense/invoice/${expense.id}`)}
-                style={styles.heroInvoiceBtn}
+                style={({ pressed }) => [
+                  styles.heroInvoiceBtn,
+                  pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel="View invoice"
               >
                 <Icon source="receipt-text-outline" size={18} color={categoryColor} />
                 <Text style={[styles.heroInvoiceText, { color: categoryColor }]}>Invoice</Text>
@@ -292,6 +305,8 @@ export default function ExpenseDetailScreen() {
 }
 
 function createStyles(palette: any) {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -314,28 +329,34 @@ function createStyles(palette: any) {
       color: palette.text,
     },
     editBtn: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 16,
-      borderWidth: 1,
+      paddingHorizontal: 16,
+      paddingVertical: 7,
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     editBtnText: {
       fontSize: 14,
       fontWeight: '800',
+      color: palette.text,
     },
     content: {
-      paddingHorizontal: 20,
+      paddingHorizontal: tokens.layout.screenPadding,
       paddingBottom: 24,
     },
 
     /* hero */
     heroCard: {
-      borderRadius: 22,
+      borderRadius: tokens.radius.card,
       padding: 22,
       marginTop: 4,
       marginBottom: 18,
       overflow: 'hidden',
-      boxShadow: '0 6px 20px rgba(15, 23, 42, 0.1)',
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      ...tokens.shadows.clayCard,
     },
     heroTop: {
       flexDirection: 'row',
@@ -346,25 +367,31 @@ function createStyles(palette: any) {
     heroIconBox: {
       width: 48,
       height: 48,
-      borderRadius: 14,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: '#FFFFFF',
+      backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     heroBadge: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: 10,
+      paddingHorizontal: 12,
       paddingVertical: 6,
-      borderRadius: 16,
-      backgroundColor: '#FFFFFF',
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       maxWidth: 210,
+      ...tokens.shadows.claySubtle,
     },
     heroBadgeText: {
-      color: '#1F2937',
+      color: palette.text,
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: '800',
       flexShrink: 1,
     },
     heroMiddle: {
@@ -414,12 +441,15 @@ function createStyles(palette: any) {
     heroInvoiceBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 6,
       paddingHorizontal: 14,
-      paddingVertical: 10,
-      borderRadius: 14,
-      backgroundColor: '#FFFFFF',
+      paddingVertical: 8,
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       flexShrink: 0,
+      ...tokens.shadows.claySubtle,
     },
     heroInvoiceText: {
       fontSize: 13,
@@ -428,10 +458,13 @@ function createStyles(palette: any) {
 
     /* actions — single grouped control */
     actionsGroup: {
-      borderRadius: 16,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       overflow: 'hidden',
       marginBottom: 22,
+      ...tokens.shadows.claySubtle,
     },
     actionDivider: {
       height: StyleSheet.hairlineWidth,
@@ -474,7 +507,7 @@ function createStyles(palette: any) {
     /* sections */
     sectionTitle: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: '800',
       letterSpacing: 0.8,
       textTransform: 'uppercase',
       color: palette.muted,
@@ -483,9 +516,12 @@ function createStyles(palette: any) {
       marginLeft: 2,
     },
     sectionCard: {
-      borderRadius: 24,
-      borderWidth: 1,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       overflow: 'hidden',
+      ...tokens.shadows.claySubtle,
     },
     row: {
       flexDirection: 'row',
@@ -503,11 +539,15 @@ function createStyles(palette: any) {
       minWidth: 0,
     },
     rowIcon: {
-      width: 34,
-      height: 34,
-      borderRadius: 12,
+      width: 36,
+      height: 36,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       justifyContent: 'center',
       alignItems: 'center',
+      ...tokens.shadows.claySubtle,
     },
     rowLabel: {
       fontSize: 14,

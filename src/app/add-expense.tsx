@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { SplitExpenseEditor, type SplitParticipantDraft } from '@/components/expense/SplitExpenseEditor';
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency } from '@/contexts/currency';
@@ -39,6 +41,7 @@ const COLORS = ['#6366F1','#EC4899','#F59E0B','#10B981','#3B82F6','#EF4444','#8B
 // react-doctor-disable-next-line react-doctor/no-giant-component
 export default function AddExpenseScreen() {
   const { palette, theme } = useTheme();
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
   const { currency }  = useCurrency();
   const insets        = useSafeAreaInsets();
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
@@ -225,6 +228,27 @@ export default function AddExpenseScreen() {
     <>
       <Stack.Screen options={{ contentStyle: { backgroundColor: palette.background } }} />
       <View style={[styles.root, { backgroundColor: palette.background }]}>
+        <View style={{ paddingTop: insets.top, backgroundColor: palette.background, zIndex: 10 }}>
+          <ScreenHeader
+            title="New Expense"
+            rightAction={
+              <Pressable
+                onPress={handleSave}
+                disabled={submitting}
+                style={({ pressed }) => [
+                  styles.saveBtn,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                {submitting ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveBtnText}>Save</Text>
+                )}
+              </Pressable>
+            }
+          />
+        </View>
         <ScrollView
         style={[styles.scroll, { backgroundColor: palette.background }]}
         showsVerticalScrollIndicator={false}
@@ -241,7 +265,7 @@ export default function AddExpenseScreen() {
         }}
         >
         {/* ── Amount Hero ── */}
-        <View style={[styles.amountHero, { backgroundColor: palette.primary }]}>
+        <View style={styles.amountHero}>
           <Text style={styles.amountHeroLabel}>Total Amount</Text>
           <View style={styles.amountRow}>
             <Text style={styles.amountCurrency}>{currency.symbol}</Text>
@@ -251,8 +275,8 @@ export default function AddExpenseScreen() {
               onChangeText={setAmount}
               keyboardType="decimal-pad"
               placeholder="0.00"
-              placeholderTextColor="rgba(255,255,255,0.4)"
-              selectionColor="#fff"
+              placeholderTextColor={palette.muted}
+              selectionColor={palette.primary}
             />
           </View>
           <Text style={styles.amountDate}>
@@ -262,7 +286,7 @@ export default function AddExpenseScreen() {
 
         {/* ── Description ── */}
         <Text style={[styles.groupLabel, { color: palette.muted }]}>Title</Text>
-        <View style={[styles.fieldCard, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+        <View style={[styles.fieldCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <TextInput
             style={[styles.fieldCardInput, { color: palette.text }]}
             placeholder="What was this for?"
@@ -278,10 +302,10 @@ export default function AddExpenseScreen() {
         {/* ── Date ── */}
         <Text style={[styles.groupLabel, { color: palette.muted }]}>Date</Text>
         <Pressable
-          style={[styles.fieldCard, styles.fieldCardRow, { backgroundColor: palette.surface, borderColor: palette.line }]}
+          style={[styles.fieldCard, styles.fieldCardRow, { backgroundColor: palette.surface, borderColor: palette.border }]}
           onPress={() => setShowDate(true)}
         >
-          <Icon source="calendar-month-outline" size={22} color={palette.primary} />
+          <Icon source="calendar-month-outline" size={22} color={palette.text} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.fieldCardRowVal, { color: palette.text }]}>
               {date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -293,7 +317,7 @@ export default function AddExpenseScreen() {
 
         {/* ── Note ── */}
         <Text style={[styles.groupLabel, { color: palette.muted }]}>Note</Text>
-        <View style={[styles.fieldCard, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+        <View style={[styles.fieldCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <TextInput
             style={[styles.fieldCardInput, styles.fieldCardMultiline, { color: palette.text }]}
             placeholder="Add a note (optional)"
@@ -316,14 +340,15 @@ export default function AddExpenseScreen() {
               <Pressable
                 key={cat.id}
                 onPress={() => setCategory(cat.id)}
-                style={[
+                style={({ pressed }) => [
                   styles.catCell,
                   active
-                    ? { backgroundColor: palette.primary, borderColor: palette.primary }
-                    : { backgroundColor: palette.surface, borderColor: palette.line },
+                    ? { backgroundColor: palette.primary, borderColor: 'rgba(255, 255, 255, 0.5)', ...tokens.shadows.clayButtonPrimary }
+                    : { backgroundColor: palette.surface, borderColor: highlightRim, ...tokens.shadows.claySubtle },
+                  pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
                 ]}
               >
-                <Icon source={cat.icon} size={22} color={active ? '#fff' : palette.primary} />
+                <Icon source={cat.icon} size={22} color={active ? '#fff' : palette.text} />
                 <Text style={[styles.catCellLabel, { color: active ? '#fff' : palette.text }]} numberOfLines={2}>
                   {cat.label}
                 </Text>
@@ -380,39 +405,94 @@ export default function AddExpenseScreen() {
 }
 
 function createStyles(palette: any) {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
   return StyleSheet.create({
     root:        { flex: 1 },
     scroll:      { flex: 1 },
 
     /* header */
-    header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 },
-    headerTitle: { fontSize: 17, fontWeight: '600', color: palette.text },
-    saveBtn:     { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 18 },
-    saveBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+    saveBtn:     {
+      paddingHorizontal: 16,
+      paddingVertical: 7,
+      borderRadius: tokens.radius.full,
+      backgroundColor: palette.primary,
+      borderWidth: tokens.border.width,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      ...tokens.shadows.clayButtonPrimary,
+    },
+    saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
 
     /* amount */
-    amountHero:      { marginHorizontal: 16, borderRadius: 20, padding: 22, marginBottom: 16 },
-    amountHeroLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8 },
-    amountRow:       { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-    amountCurrency:  { color: '#fff', fontSize: 28, fontWeight: '700', lineHeight: 44 },
-    amountInput:     { flex: 1, minWidth: 0, color: '#fff', fontSize: 42, fontWeight: '800', letterSpacing: 0, paddingVertical: 0 },
-    amountDate:      { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 8 },
+    amountHero:      {
+      marginHorizontal: tokens.layout.screenPadding,
+      borderRadius: tokens.radius.card,
+      padding: 22,
+      marginBottom: 16,
+      backgroundColor: palette.surface,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      ...tokens.shadows.clayCard,
+    },
+    amountHeroLabel: {
+      color: palette.primary,
+      fontSize: 12,
+      fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+      marginBottom: 8,
+    },
+    amountRow:       { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+    amountCurrency:  { color: palette.text, fontSize: 28, fontWeight: '900', lineHeight: 44 },
+    amountInput:     { flex: 1, minWidth: 0, color: palette.text, fontSize: 42, fontWeight: '900', letterSpacing: 0, paddingVertical: 0 },
+    amountDate:      { color: palette.muted, fontSize: 12, fontWeight: '700', marginTop: 8 },
 
-    groupLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, color: palette.muted, marginHorizontal: 16, marginBottom: 6, marginTop: 18 },
+    groupLabel: {
+      fontSize: 12,
+      fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+      color: palette.muted,
+      marginHorizontal: tokens.layout.screenPadding,
+      marginBottom: 8,
+      marginTop: 20,
+    },
 
     /* standalone field cards */
-    fieldCard:         { marginHorizontal: 16, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 16 },
-    fieldCardInput:    { fontSize: 17, fontWeight: '500', paddingVertical: 0 },
+    fieldCard:         {
+      marginHorizontal: tokens.layout.screenPadding,
+      borderRadius: tokens.radius.input,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.inputBg,
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+      ...tokens.shadows.inset,
+    },
+    fieldCardInput:    { fontSize: 16, fontWeight: '600', paddingVertical: 0, color: palette.text },
     fieldCardMultiline:{ minHeight: 72, textAlignVertical: 'top' },
-    fieldCardCount:    { fontSize: 12, color: palette.muted, textAlign: 'right', marginTop: 6 },
+    fieldCardCount:    { fontSize: 12, fontWeight: '600', color: palette.muted, textAlign: 'right', marginTop: 6 },
     fieldCardRow:      { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
-    fieldCardRowVal:   { fontSize: 16, fontWeight: '600' },
-    fieldCardRowSub:   { fontSize: 12, marginTop: 2 },
+    fieldCardRowVal:   { fontSize: 15, fontWeight: '700' },
+    fieldCardRowSub:   { fontSize: 12, fontWeight: '500', marginTop: 2 },
 
     /* category grid */
-    catGrid:      { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
-    catCell:      { width: '22%', flexGrow: 1, minHeight: 86, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, position: 'relative' },
-    catCellLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center' },
-    catCellDot:   { position: 'absolute', top: 7, right: 7, width: 7, height: 7, borderRadius: 4 },
+    catGrid:      { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: tokens.layout.screenPadding },
+    catCell:      {
+      width: '22%',
+      flexGrow: 1,
+      minHeight: 86,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingHorizontal: 4,
+      paddingVertical: 12,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      position: 'relative',
+      ...tokens.shadows.neoSubtle,
+    },
+    catCellLabel: { fontSize: 12, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
+    catCellDot:   { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4 },
   });
 }

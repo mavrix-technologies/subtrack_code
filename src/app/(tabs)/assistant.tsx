@@ -19,10 +19,10 @@ import {
   ReminderType,
 } from '@/types/reminder';
 import DateTimePicker from '@react-native-community/datetimepicker';
-// react-doctor-disable-next-line react-doctor/rn-no-legacy-expo-packages
-import { Audio } from 'expo-av';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
+import { tokens } from '@/constants/design-tokens';
 import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 // react-doctor-disable-next-line react-doctor/rn-prefer-reanimated
 import {
@@ -199,7 +199,7 @@ export default function AssistantScreen() {
   const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [previewingMode, setPreviewingMode] = useState<'sound' | 'alarm' | null>(null);
-  const previewSoundRef = useRef<InstanceType<typeof Audio.Sound> | null>(null);
+  const previewSoundRef = useRef<AudioPlayer | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -236,16 +236,19 @@ export default function AssistantScreen() {
   }, []);
 
   const handleSaveApiKey = async () => {
-    const trimmed = keyInputText.trim();
+    const trimmed = keyInputText.trim().replace(/^["']|["']$/g, '');
     if (!trimmed) {
       Alert.alert('Key Required', 'Please enter a valid Gemini API key.');
       return;
     }
 
-    if (!trimmed.startsWith('AIzaSy')) {
+    // Gemini API keys can be classic GCP/AI Studio format (starting with AIza...)
+    // or newer Google AI Studio format (starting with AQ.... or other Google token formats)
+    const isValidFormat = trimmed.length >= 20 && /^[A-Za-z0-9_.-]+$/.test(trimmed);
+    if (!isValidFormat) {
       Alert.alert(
         'Invalid Key Format',
-        'Gemini API keys typically start with "AIzaSy". Please double-check your key before connecting.'
+        'Please enter a valid Gemini API key from Google AI Studio (e.g. starting with "AIzaSy..." or "AQ...").'
       );
       return;
     }
@@ -344,7 +347,10 @@ export default function AssistantScreen() {
   // Cleanup preview sound on unmount
   useEffect(() => {
     return () => {
-      previewSoundRef.current?.unloadAsync().catch(() => {});
+      try {
+        previewSoundRef.current?.pause();
+        previewSoundRef.current?.remove();
+      } catch {}
     };
   }, []);
 
@@ -352,7 +358,10 @@ export default function AssistantScreen() {
     try {
       // Unload any previous preview
       if (previewSoundRef.current) {
-        await previewSoundRef.current.unloadAsync();
+        try {
+          previewSoundRef.current.pause();
+          previewSoundRef.current.remove();
+        } catch {}
         previewSoundRef.current = null;
       }
       // If tapping same mode that is already previewing, just stop
@@ -362,21 +371,24 @@ export default function AssistantScreen() {
       }
       setPreviewingMode(mode);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
+      await setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
       const asset =
         mode === 'sound'
           ? require('../../../assets/sound_preview.wav')
           : require('../../../assets/alarm_preview.wav');
-      const { sound } = await Audio.Sound.createAsync(asset, { shouldPlay: true });
-      previewSoundRef.current = sound;
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if ('didJustFinish' in status && status.didJustFinish) {
+      const player = createAudioPlayer(asset);
+      previewSoundRef.current = player;
+      player.addListener('playbackStatusUpdate', (status) => {
+        if (status.didJustFinish) {
           setPreviewingMode(null);
-          sound.unloadAsync().catch(() => {});
+          try {
+            player.remove();
+          } catch {}
           previewSoundRef.current = null;
         }
       });
-    } catch (e) {
+      player.play();
+    } catch {
       setPreviewingMode(null);
       Alert.alert('Preview unavailable', 'Could not play sound preview on this device.');
     }
@@ -793,7 +805,7 @@ export default function AssistantScreen() {
               outlineColor={palette.border}
               activeOutlineColor={palette.primary}
               style={styles.keyInput}
-              placeholder="Paste AIzaSy..."
+              placeholder="Paste Gemini API key (AIzaSy... or AQ...)"
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -1477,7 +1489,10 @@ export default function AssistantScreen() {
   );
 }
 
-const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
+const createStyles = (palette: any, isDark: boolean) => {
+  const highlightRim = palette.clayBorder || (isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: palette.background,
@@ -1530,11 +1545,13 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   welcomeLogoCircle: {
     width: 80,
     height: 80,
-    borderRadius: 24,
+    borderRadius: tokens.layout.cardRadius,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.03)',
+    borderWidth: 1.5,
+    borderColor: palette.clayBorder,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.clayCard,
     marginBottom: 16,
   },
   welcomeHeader: {
@@ -1543,7 +1560,7 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   },
   welcomeTitle: {
     color: palette.text,
-    fontWeight: '800',
+    fontWeight: '900',
     fontSize: 24,
     textAlign: 'center',
     marginBottom: 6,
@@ -1553,6 +1570,7 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     fontSize: 14.5,
     textAlign: 'center',
     lineHeight: 20,
+    fontWeight: '600',
   },
   suggestionSection: {
     width: '100%',
@@ -1574,26 +1592,29 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: palette.surface,
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
     borderColor: palette.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 10,
-    boxShadow: isDark ? '0 4px 14px rgba(0, 0, 0, 0.18)' : '0 4px 14px rgba(15, 23, 42, 0.04)',
+    ...tokens.shadows.neoSubtle,
   },
   suggestionIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: tokens.layout.squircleRadius,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.primary + '14',
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.clayBorder,
+    ...tokens.shadows.claySubtle,
   },
   suggestionText: {
     flex: 1,
     color: palette.text,
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 13.5,
   },
   messageRow: {
@@ -1609,25 +1630,31 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     gap: 10,
   },
   assistantAvatarCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: tokens.layout.squircleRadius,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
+    borderColor: palette.clayBorder,
+    backgroundColor: palette.surface,
     marginTop: 2,
+    ...tokens.shadows.claySubtle,
   },
   userBubble: {
     maxWidth: '82%',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: tokens.layout.cardRadius,
     borderTopRightRadius: 4,
     backgroundColor: palette.primary,
+    borderWidth: tokens.border.width,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    ...tokens.shadows.clayButtonPrimary,
   },
   userBubbleText: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '700',
     fontSize: 15,
     lineHeight: 20,
   },
@@ -1636,12 +1663,12 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     maxWidth: '85%',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: tokens.layout.cardRadius,
     borderTopLeftRadius: 4,
     backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.02)',
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.claySubtle,
   },
   bubbleText: {
     color: palette.text,
@@ -1774,27 +1801,31 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 20,
+    borderColor: palette.clayBorder,
+    backgroundColor: palette.surface,
+    borderRadius: tokens.layout.chipRadius,
     paddingVertical: 6,
     paddingHorizontal: 12,
     gap: 6,
+    ...tokens.shadows.claySubtle,
   },
   composerToolPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '800',
+    color: palette.text,
   },
   composerCapsule: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: palette.surface,
-    borderWidth: 1,
+    borderWidth: tokens.border.width,
     borderColor: palette.border,
-    borderRadius: 24,
+    borderRadius: tokens.layout.cardRadius,
     paddingLeft: 8,
     paddingRight: 6,
     paddingVertical: 4,
     gap: 8,
-    boxShadow: isDark ? '0 4px 16px rgba(0, 0, 0, 0.2)' : '0 4px 16px rgba(0, 0, 0, 0.03)',
+    ...tokens.shadows.neoSubtle,
   },
   composerPlusBtn: {
     width: 32,
@@ -1821,11 +1852,11 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     textAlignVertical: 'center',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 99,
   },
   backdropBg: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   sidebarContainer: {
@@ -2134,16 +2165,16 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     fontWeight: '600',
   },
   savedReminderCard: {
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
     borderColor: palette.border,
-    borderLeftWidth: 3,
+    borderLeftWidth: 4,
     borderLeftColor: '#10B981',
     backgroundColor: palette.surface,
     padding: 14,
     marginTop: 6,
     alignSelf: 'stretch',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.03)',
+    ...tokens.shadows.neoSubtle,
   },
   savedReminderHeader: {
     flexDirection: 'row',
@@ -2152,11 +2183,15 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     marginBottom: 8,
   },
   savedCategoryCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: tokens.layout.squircleRadius,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.clayBorder,
     alignItems: 'center',
     justifyContent: 'center',
+    ...tokens.shadows.claySubtle,
   },
   savedReminderContent: {
     gap: 2,
@@ -2164,7 +2199,7 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   },
   savedReminderTitle: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '800',
     color: palette.text,
   },
   savedReminderDate: {
@@ -2182,18 +2217,19 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   savedReminderPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: palette.background,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: palette.clayBorder,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: tokens.layout.chipRadius,
     gap: 4,
+    ...tokens.shadows.claySubtle,
   },
   savedReminderPillText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: palette.muted,
+    fontWeight: '800',
+    color: palette.text,
   },
   noHistoryText: {
     color: isDark ? '#a3a3a3' : '#6b7280',
@@ -2313,13 +2349,14 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     fontSize: 11.5,
   },
   draftCard: {
-    borderRadius: 24,
-    borderWidth: 1,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
     borderColor: palette.border,
+    backgroundColor: palette.surface,
     padding: 20,
     marginTop: 12,
     gap: 16,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.06)',
+    ...tokens.shadows.neoCard,
   },
   draftCardHeader: {
     flexDirection: 'row',
@@ -2329,9 +2366,13 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   draftCategoryCircle: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: tokens.layout.squircleRadius,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.clayBorder,
     alignItems: 'center',
     justifyContent: 'center',
+    ...tokens.shadows.claySubtle,
   },
   draftHeaderInfo: {
     flex: 1,
@@ -2361,13 +2402,17 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   draftActionBtn: {
     flex: 1,
     height: 48,
-    borderRadius: 16,
+    borderRadius: tokens.layout.buttonRadius,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...tokens.shadows.neoSubtle,
   },
   draftActionBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
     color: palette.text,
   },
 });
+};

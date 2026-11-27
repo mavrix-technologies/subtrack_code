@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { BrandIcon } from '@/components/BrandIcon';
 import { POPULAR_APPS } from '@/constants/brands';
 import { useAppData } from '@/contexts/app-data';
@@ -306,6 +308,9 @@ export default function AddScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 72 : 0}
     >
+      <View style={{ paddingTop: insets.top, backgroundColor: palette.background, zIndex: 10 }}>
+        <ScreenHeader title="Add Subscription" />
+      </View>
       <ScrollView 
         contentContainerStyle={[styles.scrollContent, { paddingBottom: 140 }]}
         showsVerticalScrollIndicator={false}
@@ -335,7 +340,8 @@ export default function AddScreen() {
             ) : selectedAppId?.startsWith('http') ? (
               <Image
                 source={{ uri: selectedAppId }}
-                style={{ width: 48, height: 48, borderRadius: 12, resizeMode: 'contain' }}
+                style={{ width: 48, height: 48, borderRadius: 12 }}
+                contentFit="contain"
               />
             ) : (
               <View style={styles.addLogoPlaceholder}>
@@ -345,7 +351,15 @@ export default function AddScreen() {
             )}
           </Pressable>
           {selectedApp && (
-            <Pressable onPress={handlePresentModalPress} style={styles.changeLogoBtn}>
+            <Pressable
+              onPress={handlePresentModalPress}
+              style={({ pressed }) => [
+                styles.changeLogoBtn,
+                pressed && { opacity: 0.85, transform: [{ scale: 0.95 }] },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Change logo"
+            >
               <Text style={styles.changeLogoText}>Change</Text>
             </Pressable>
           )}
@@ -569,9 +583,11 @@ export default function AddScreen() {
         <Pressable 
           style={({ pressed }) => [
             styles.saveButton,
-            pressed && { opacity: 0.7, transform: [{ scale: 0.98 }] }
+            pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 2 }] }
           ]}
           onPress={handleSaveSubscription}
+          accessibilityRole="button"
+          accessibilityLabel="Save subscription"
         >
           <Text style={styles.saveButtonText}>Save subscription</Text>
         </Pressable>
@@ -632,7 +648,7 @@ export default function AddScreen() {
                     }}
                   >
                     <View style={[styles.appIconBox, { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line }]}>
-                      <Image source={{ uri: logoUrl }} style={{ width: '72%', height: '72%', resizeMode: 'contain' }} />
+                      <Image source={{ uri: logoUrl }} style={{ width: '72%', height: '72%' }} contentFit="contain" />
                     </View>
                     <Text style={styles.appName} numberOfLines={1}>{company.name}</Text>
                   </Pressable>
@@ -681,7 +697,10 @@ export default function AddScreen() {
   );
 }
 
-const createStyles = (palette: any) => StyleSheet.create({
+const createStyles = (palette: any) => {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: palette.background,
@@ -708,26 +727,26 @@ const createStyles = (palette: any) => StyleSheet.create({
     width: 40,
   },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: tokens.layout.screenPadding,
+    paddingTop: tokens.spacing.md,
     paddingBottom: 24,
   },
   addLogoContainer: {
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 24,
     marginTop: 8,
   },
   addLogoBox: {
     width: 88,
     height: 88,
-    backgroundColor: palette.background,
-    borderRadius: 24,
+    backgroundColor: palette.surface,
+    borderRadius: tokens.layout.squircleRadius,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: palette.line,
-    borderStyle: 'dashed',
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     overflow: 'hidden',
+    ...tokens.shadows.claySubtle,
   },
   addLogoPlaceholder: {
     alignItems: 'center',
@@ -735,43 +754,47 @@ const createStyles = (palette: any) => StyleSheet.create({
   },
   addLogoText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: palette.primary,
+    fontWeight: '800',
+    color: palette.text,
   },
   changeLogoBtn: {
     marginTop: 8,
     paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 12,
-    backgroundColor: palette.background,
-    borderWidth: 1,
-    borderColor: palette.line,
+    paddingVertical: 6,
+    borderRadius: tokens.radius.full,
+    backgroundColor: palette.surface,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.claySubtle,
   },
   changeLogoText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: palette.muted,
+    fontWeight: '800',
+    color: palette.text,
   },
   magicImportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     padding: 14,
-    borderRadius: 20,
-    marginBottom: 28,
+    borderRadius: tokens.layout.cardRadius,
+    marginBottom: 24,
     gap: 14,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+    ...tokens.shadows.clayCard,
   },
   magicImportIconWrapper: {
     width: 44,
     height: 44,
-    borderRadius: 14,
-    backgroundColor: palette.primary,
+    borderRadius: tokens.layout.squircleRadius,
+    backgroundColor: palette.surface,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
+    ...tokens.shadows.claySubtle,
   },
   magicImportTitle: {
     fontSize: 15,
@@ -817,15 +840,16 @@ const createStyles = (palette: any) => StyleSheet.create({
     color: palette.muted,
   },
   textInput: {
-    height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    height: 54,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.layout.inputRadius,
     paddingHorizontal: 16,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
+    ...tokens.shadows.inset,
   },
   row: {
     flexDirection: 'row',
@@ -837,16 +861,17 @@ const createStyles = (palette: any) => StyleSheet.create({
   priceInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    height: 54,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.layout.inputRadius,
     paddingHorizontal: 16,
+    ...tokens.shadows.inset,
   },
   currencySymbol: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '700',
     color: palette.text,
     marginRight: 4,
   },
@@ -854,25 +879,26 @@ const createStyles = (palette: any) => StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
   },
   selectContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    height: 54,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.layout.inputRadius,
     paddingHorizontal: 16,
+    ...tokens.shadows.inset,
   },
   selectText: {
     flex: 1,
     marginRight: 8,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
   },
   paymentMethodCard: {
@@ -880,12 +906,13 @@ const createStyles = (palette: any) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderRadius: tokens.layout.cardRadius,
     paddingHorizontal: 16,
     marginTop: 8,
+    ...tokens.shadows.claySubtle,
   },
   inlineDropdown: {
     backgroundColor: palette.surface,
@@ -969,16 +996,19 @@ const createStyles = (palette: any) => StyleSheet.create({
     borderTopColor: 'rgba(0,0,0,0.1)',
   },
   saveButton: {
-    height: 56,
-    backgroundColor: palette.navBackground,
-    borderRadius: 28,
+    height: 54,
+    backgroundColor: palette.primary,
+    borderRadius: tokens.layout.buttonRadius,
+    borderWidth: tokens.border.width,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.clayButtonPrimary,
   },
   saveButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '800',
   },
   iconLetter: {
     fontSize: 32,
@@ -989,7 +1019,7 @@ const createStyles = (palette: any) => StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   modalContent: {
@@ -1084,3 +1114,4 @@ const createStyles = (palette: any) => StyleSheet.create({
     textAlign: 'center',
   },
 });
+};

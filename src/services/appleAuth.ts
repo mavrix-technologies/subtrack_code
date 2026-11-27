@@ -15,15 +15,23 @@ function generateNonce(length: number): string {
   return result;
 }
 
+export async function isAppleSignInAvailable(): Promise<boolean> {
+  try {
+    return await AppleAuthentication.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
 export async function signInWithApple(): Promise<void> {
   const firebase = getFirebaseBundle();
   if (!firebase) throw new Error('Firebase is not configured');
 
   try {
     // Check if Apple Sign-In is available on the device
-    const isAvailable = await AppleAuthentication.isAvailableAsync();
+    const isAvailable = await isAppleSignInAvailable();
     if (!isAvailable) {
-      throw new Error('Apple Sign-In is not available on this device');
+      throw new Error('Apple Sign-In is not available in this environment. Please use a physical iOS device with an Apple ID or sign in with Google/email.');
     }
 
     // Generate a random string as the raw nonce
@@ -70,9 +78,11 @@ export async function signInWithApple(): Promise<void> {
       }
     }
   } catch (error: any) {
-    if (error.code === 'ERR_REQUEST_CANCELED') {
+    if (error.code === 'ERR_REQUEST_CANCELED' || error?.message?.includes('cancelled')) {
       // User canceled the sign-in flow
       throw new Error('User cancelled Apple Sign-In');
+    } else if (error?.message?.includes('not available')) {
+      throw error;
     } else if (
       error.message && 
       error.message.includes('host.exp.Exponent') && 
@@ -82,7 +92,7 @@ export async function signInWithApple(): Promise<void> {
         'Apple Sign-In in Expo Go uses the bundle ID "host.exp.Exponent", which Firebase rejects.\n\nTo test Apple Sign-In, you must either test on a standalone Development Build, or temporarily change your Firebase Apple Service ID to "host.exp.Exponent".'
       );
     } else {
-      console.error('Apple Sign-In Error:', error);
+      console.warn('Apple Sign-In could not be completed:', error?.message || error);
       throw error;
     }
   }

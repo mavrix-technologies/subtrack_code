@@ -3,7 +3,7 @@ import { useAppData } from '@/contexts/app-data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { AppState, InteractionManager, Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 const ONBOARDING_VERSION = 'v1';
 const STARTUP_AD_DELAY_MS = 9000;
@@ -28,14 +28,20 @@ export function StartupRewardedInterstitialAd() {
       const hasCompletedOnboarding = await AsyncStorage.getItem(onboardingKey);
       if (!isActive || hasCompletedOnboarding !== 'done') return;
 
-      const interaction = InteractionManager.runAfterInteractions(() => {
+      const runAd = () => {
         timeout = setTimeout(() => {
           if (!isActive || AppState.currentState !== 'active') return;
           void showStartupRewardedInterstitialAd(user.uid);
         }, STARTUP_AD_DELAY_MS);
-      });
+      };
 
-      return () => interaction.cancel();
+      if (typeof (globalThis as any).requestIdleCallback !== 'undefined') {
+        const handle = (globalThis as any).requestIdleCallback(runAd);
+        return () => (globalThis as any).cancelIdleCallback(handle);
+      } else {
+        const timer = setTimeout(runAd, 100);
+        return () => clearTimeout(timer);
+      }
     };
 
     let cancelInteraction: (() => void) | undefined;

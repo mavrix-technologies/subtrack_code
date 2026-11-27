@@ -142,12 +142,13 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "15.1",
+            "deploymentTarget": "16.4",
             "useFrameworks": "static"
           }
         }
       ],
-      "./plugins/withNonModularHeaders.js"
+      "./plugins/withNonModularHeaders.js",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false,

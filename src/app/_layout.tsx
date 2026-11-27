@@ -307,18 +307,16 @@ function ThemedStack() {
     <>
       <StatusBar
         style={theme === 'dark' ? 'light' : 'dark'}
-        backgroundColor={palette.surface}
-        translucent={false}
       />
       <Stack
         initialRouteName={user ? '(tabs)' : 'login'}
         screenOptions={{
           headerShadowVisible: false,
           headerBackTitle: '',
-          headerStyle:      { backgroundColor: palette.surface },
+          headerStyle:      { backgroundColor: palette.background },
           headerTitleStyle: { fontWeight: '700', color: palette.text, fontSize: 17 },
           headerTintColor:  palette.primary,
-          contentStyle:     { backgroundColor: palette.surface },
+          contentStyle:     { backgroundColor: palette.background },
           animation: 'slide_from_right',
           animationDuration: 280,
           gestureEnabled: true,
@@ -328,21 +326,22 @@ function ThemedStack() {
       >
         <Stack.Screen name="login"                options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)"               options={{ headerShown: false }} />
-        <Stack.Screen name="add"                  options={{ title: 'Add Subscription' }} />
+        <Stack.Screen name="notifications"        options={{ headerShown: false }} />
+        <Stack.Screen name="add"                  options={{ headerShown: false }} />
         <Stack.Screen name="subscription/[id]"    options={{ headerShown: false }} />
         <Stack.Screen name="edit/[id]"            options={{ headerShown: false }} />
-        <Stack.Screen name="add-expense"          options={{ title: 'New Expense' }} />
+        <Stack.Screen name="add-expense"          options={{ headerShown: false }} />
         <Stack.Screen name="friends/index"       options={{ headerShown: false }} />
-        <Stack.Screen name="friend/create"       options={{ title: 'New split friend' }} />
+        <Stack.Screen name="friend/create"       options={{ headerShown: false }} />
         <Stack.Screen name="friend/[id]"         options={{ headerShown: false }} />
         <Stack.Screen name="expense/[id]"         options={{ headerShown: false }} />
-        <Stack.Screen name="expense/edit/[id]"    options={{ title: 'Edit Expense' }} />
+        <Stack.Screen name="expense/edit/[id]"    options={{ headerShown: false }} />
         <Stack.Screen name="expense/invoice/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="invoice/create"       options={{ title: 'New Invoice' }} />
+        <Stack.Screen name="invoice/create"       options={{ headerShown: false }} />
         <Stack.Screen name="invoice/scan"         options={{ title: 'Scan Invoice' }} />
         <Stack.Screen name="invoice/review"       options={{ title: 'Review Invoice' }} />
         <Stack.Screen name="invoice/[id]"         options={{ headerShown: false }} />
-        <Stack.Screen name="legal/[page]"         options={{ title: 'Legal' }} />
+        <Stack.Screen name="legal/[page]"         options={{ headerShown: false }} />
       </Stack>
     </>
   );
@@ -361,7 +360,7 @@ function ThemedStack() {
       {/* Animated Minimal Launch Screen Overlay */}
       <Animated.View
         style={{
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 9999,
           opacity: screenOpacity,
         }}
@@ -377,7 +376,7 @@ function ThemedStack() {
           }}
         >
           {/* Decorative Professional Watermark Icons */}
-          <View style={{ ...StyleSheet.absoluteFillObject, overflow: 'hidden' }} pointerEvents="none">
+          <View style={{ ...StyleSheet.absoluteFill, overflow: 'hidden' }} pointerEvents="none">
             {/* Top row */}
             <View style={{ position: 'absolute', top: '13%', left: '10%', transform: [{ rotate: '-15deg' }] }}>
               <MaterialCommunityIcons name="spotify" size={32} color="rgba(255, 255, 255, 0.12)" />

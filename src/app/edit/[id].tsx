@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { BrandIcon } from '@/components/BrandIcon';
 import { POPULAR_APPS } from '@/constants/brands';
 import { useAppData } from '@/contexts/app-data';
@@ -209,12 +211,8 @@ function EditSubscriptionForm({ sub }: { sub: Subscription }) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 72 : 0}
     >
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <Icon source="chevron-left" size={28} color={palette.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Edit Subscription</Text>
-        <View style={styles.headerRight} />
+      <View style={{ paddingTop: insets.top, backgroundColor: palette.background, zIndex: 10 }}>
+        <ScreenHeader title="Edit Subscription" />
       </View>
 
       <ScrollView
@@ -230,7 +228,7 @@ function EditSubscriptionForm({ sub }: { sub: Subscription }) {
             {selectedApp ? (
               <BrandIcon path={selectedApp.icon.path} size={38} color="#FFFFFF" />
             ) : selectedAppId.startsWith('http') ? (
-              <Image source={{ uri: selectedAppId }} style={{ width: 52, height: 52, borderRadius: 12, resizeMode: 'contain' }} />
+              <Image source={{ uri: selectedAppId }} style={{ width: 52, height: 52, borderRadius: 12 }} contentFit="contain" />
             ) : (
               <Text style={styles.logoText}>{name.charAt(0).toUpperCase() || '?'}</Text>
             )}
@@ -412,10 +410,28 @@ function EditSubscriptionForm({ sub }: { sub: Subscription }) {
         </View>
 
         <View style={styles.actionButtons}>
-          <Pressable style={[styles.saveButton, saving && { opacity: 0.7 }]} onPress={handleSaveSubscription} disabled={saving}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.saveButton,
+              saving && { opacity: 0.7 },
+              pressed && { opacity: 0.94, transform: [{ scale: 0.96 }, { translateY: 2 }] },
+            ]}
+            onPress={handleSaveSubscription}
+            disabled={saving}
+            accessibilityRole="button"
+            accessibilityLabel="Save changes"
+          >
             <Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save changes'}</Text>
           </Pressable>
-          <Pressable style={styles.deleteButton} onPress={handleDeleteSubscription}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.deleteButton,
+              pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 2 }] },
+            ]}
+            onPress={handleDeleteSubscription}
+            accessibilityRole="button"
+            accessibilityLabel="Delete subscription"
+          >
             <Text style={styles.deleteButtonText}>Delete subscription</Text>
           </Pressable>
         </View>
@@ -463,7 +479,10 @@ function EditSubscriptionForm({ sub }: { sub: Subscription }) {
   );
 }
 
-const createStyles = (palette: any) => StyleSheet.create({
+const createStyles = (palette: any) => {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: palette.background,
@@ -490,7 +509,7 @@ const createStyles = (palette: any) => StyleSheet.create({
     width: 44,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: tokens.layout.screenPadding,
     paddingTop: 12,
     paddingBottom: 40,
   },
@@ -499,22 +518,25 @@ const createStyles = (palette: any) => StyleSheet.create({
     marginBottom: 32,
   },
   logoBox: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
+    width: 88,
+    height: 88,
+    borderRadius: tokens.radius.squircle,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
-    overflow: 'hidden',
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.clayCard,
   },
   logoText: {
     fontSize: 36,
-    fontWeight: 'bold',
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   changeLogoText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '800',
     color: palette.muted,
   },
   formContainer: {
@@ -534,19 +556,20 @@ const createStyles = (palette: any) => StyleSheet.create({
   },
   labelText: {
     fontSize: 11,
-    fontWeight: '500',
+    fontWeight: '700',
     color: palette.muted,
   },
   textInput: {
     height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.radius.input,
     paddingHorizontal: 16,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
+    ...tokens.shadows.inset,
   },
   row: {
     flexDirection: 'row',
@@ -559,15 +582,16 @@ const createStyles = (palette: any) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.radius.input,
     paddingHorizontal: 16,
+    ...tokens.shadows.inset,
   },
   currencySymbol: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '800',
     color: palette.text,
     marginRight: 4,
   },
@@ -575,7 +599,7 @@ const createStyles = (palette: any) => StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
   },
   selectContainer: {
@@ -583,11 +607,12 @@ const createStyles = (palette: any) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
-    backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.radius.input,
     paddingHorizontal: 16,
+    ...tokens.shadows.inset,
   },
   openSelect: {
     borderBottomLeftRadius: 0,
@@ -597,12 +622,13 @@ const createStyles = (palette: any) => StyleSheet.create({
     flex: 1,
     marginRight: 8,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.text,
   },
   webDateInput: {
     flex: 1,
     fontSize: 15,
+    fontWeight: '600',
     color: palette.text,
     paddingHorizontal: 16,
     height: '100%',
@@ -612,28 +638,32 @@ const createStyles = (palette: any) => StyleSheet.create({
   datePickerWrap: {
     marginTop: 8,
     backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderRadius: tokens.radius.card,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
     overflow: 'hidden',
+    ...tokens.shadows.neoSubtle,
   },
   paymentMethodCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 56,
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
     backgroundColor: palette.surface,
-    borderRadius: 16,
+    borderRadius: tokens.radius.input,
     paddingHorizontal: 16,
     marginTop: 8,
+    ...tokens.shadows.neoSubtle,
   },
   inlineDropdown: {
     backgroundColor: palette.surface,
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: tokens.radius.card,
+    borderBottomRightRadius: tokens.radius.card,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
     borderTopWidth: 0,
     marginTop: -1,
   },
@@ -648,6 +678,7 @@ const createStyles = (palette: any) => StyleSheet.create({
   },
   inlineDropdownText: {
     fontSize: 16,
+    fontWeight: '600',
     color: palette.text,
   },
   dropdownOptionLeft: {
@@ -660,7 +691,7 @@ const createStyles = (palette: any) => StyleSheet.create({
   paymentMethodTitle: {
     flexShrink: 1,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '700',
     color: palette.text,
   },
   paymentMethodRight: {
@@ -674,50 +705,59 @@ const createStyles = (palette: any) => StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: palette.surface,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: tokens.radius.full,
     borderWidth: 1,
-    borderColor: palette.line,
+    borderColor: palette.clayBorder,
+    ...tokens.shadows.claySubtle,
   },
   cardNumber: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '700',
     color: palette.text,
     maxWidth: 120,
   },
   actionButtons: {
     marginTop: 32,
-    gap: 16,
+    gap: 14,
   },
   saveButton: {
     height: 56,
-    backgroundColor: palette.navBackground,
-    borderRadius: 28,
+    backgroundColor: palette.primary,
+    borderWidth: tokens.border.width,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: tokens.radius.button,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.clayButtonPrimary,
   },
   saveButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '800',
   },
   deleteButton: {
-    paddingVertical: 8,
+    minHeight: 52,
+    backgroundColor: palette.isDark ? '#3F1F1F' : '#FEE2E2',
+    borderWidth: tokens.border.width,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+    borderRadius: tokens.radius.button,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   deleteButtonText: {
     color: palette.danger,
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: '800',
   },
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   modalContent: {
@@ -780,3 +820,4 @@ const createStyles = (palette: any) => StyleSheet.create({
     textAlign: 'center',
   },
 });
+};

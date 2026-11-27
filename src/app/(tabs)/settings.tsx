@@ -1,5 +1,6 @@
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency } from '@/contexts/currency';
+import { tokens } from '@/constants/design-tokens';
 import { CURRENCIES, CurrencyOption } from '@/constants/currencies';
 import { useTheme } from '@/contexts/theme';
 import {
@@ -661,28 +662,35 @@ export default function SettingsScreen() {
   );
 }
 
-const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
+const createStyles = (palette: any, isDark: boolean) => {
+  const highlightRim = palette.clayBorder || (isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: palette.surface,
+    backgroundColor: palette.background,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: tokens.layout.screenPadding,
+    paddingTop: tokens.spacing.md,
     paddingBottom: 120,
   },
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: palette.background,
-    padding: 16,
-    borderRadius: 20,
-    marginBottom: 32,
+    backgroundColor: palette.surface,
+    padding: tokens.spacing.lg,
+    borderRadius: tokens.layout.cardRadius,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    marginBottom: tokens.spacing.xl,
+    ...tokens.shadows.clayCard,
   },
   profileLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     flex: 1,
     minWidth: 0,
   },
@@ -691,32 +699,36 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     minWidth: 0,
   },
   profilePic: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    borderRadius: tokens.layout.squircleRadius,
   },
   profileName: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 17,
+    fontWeight: '900',
     color: palette.text,
   },
   profileEmail: {
     fontSize: 13,
     color: palette.muted,
     marginTop: 2,
+    fontWeight: '600',
   },
   avatarCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
-    backgroundColor: palette.primary,
+    borderRadius: tokens.layout.squircleRadius,
+    backgroundColor: palette.surface,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   avatarText: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#FFF',
+    fontWeight: '900',
+    color: palette.text,
     letterSpacing: 0.5,
   },
   signOutBtn: {
@@ -727,14 +739,16 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     marginTop: 32,
     marginBottom: 8,
     paddingVertical: 16,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: `${palette.danger}40`,
-    backgroundColor: `${palette.danger}0D`,
+    borderRadius: tokens.radius.button,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.claySubtle,
   },
   signOutText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '900',
+    color: palette.danger,
   },
   settingsList: {
     gap: 4,
@@ -756,7 +770,7 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: palette.line,
+    borderBottomColor: palette.line + '30',
   },
   listItemLeft: {
     flexDirection: 'row',
@@ -770,24 +784,26 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     minWidth: 0,
   },
   iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: tokens.layout.squircleRadius,
     backgroundColor: palette.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   listText: {
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '700',
     color: palette.text,
   },
   listSubText: {
-    fontSize: 11,
+    fontSize: 12,
     color: palette.muted,
     marginTop: 1,
+    fontWeight: '500',
   },
   listItemRight: {
     flexDirection: 'row',
@@ -798,12 +814,12 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
   },
   listValue: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '700',
     color: palette.muted,
   },
   listHint: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '600',
     color: palette.muted,
   },
 
@@ -813,19 +829,20 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: palette.surface,
-    borderColor: palette.line,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: highlightRim,
+    borderWidth: tokens.border.width,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingVertical: 5,
+    borderRadius: tokens.radius.full,
+    ...tokens.shadows.claySubtle,
   },
   currencyFlag: {
     fontSize: 14,
   },
   currencyCode: {
     fontSize: 13,
-    fontWeight: '700',
-    color: palette.primary,
+    fontWeight: '800',
+    color: palette.text,
   },
 
   // Modal backdrop
@@ -844,6 +861,8 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     backgroundColor: isDark ? '#1a1a2e' : '#ffffff',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
+    borderTopWidth: 2.5,
+    borderTopColor: isDark ? '#FFFFFF' : '#0A0A0A',
   },
   pickerTitleRow: {
     flexDirection: 'row',
@@ -851,8 +870,8 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+    borderBottomWidth: 2,
+    borderBottomColor: isDark ? '#FFFFFF' : '#0A0A0A',
   },
   pickerTitle: {
     fontSize: 16,
@@ -875,3 +894,4 @@ const createStyles = (palette: any, isDark: boolean) => StyleSheet.create({
     color: isDark ? '#ffffff' : '#000000',
   },
 });
+};

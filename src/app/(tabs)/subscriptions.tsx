@@ -19,6 +19,7 @@ import { Subscription } from '@/types/subscription';
 import { BrandIcon } from '@/components/BrandIcon';
 import { POPULAR_APPS } from '@/constants/brands';
 import { InlineNativeAd } from '@/components/ads/InlineNativeAd';
+import { tokens } from '@/constants/design-tokens';
 import {
   getEffectiveNextBillingDate,
   formatDisplayDate,
@@ -66,6 +67,7 @@ function getPaymentMethod(notes?: string) {
 // react-doctor-disable-next-line react-doctor/no-giant-component
 export default function SubscriptionsScreen() {
   const { palette } = useTheme();
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
   const { subscriptions, removeSubscription } = useAppData();
   const { formatAmount } = useCurrency();
 
@@ -203,8 +205,8 @@ export default function SubscriptionsScreen() {
                 >
                   <View style={[
                     s.dayCircle,
-                    isSelected && { backgroundColor: palette.primary },
-                    isToday && !isSelected && { backgroundColor: palette.line },
+                    isSelected && { backgroundColor: palette.primary, ...tokens.shadows.clayButtonPrimary },
+                    isToday && !isSelected && { backgroundColor: palette.inputBg, borderWidth: 1, borderColor: highlightRim },
                   ]}>
                     <Text style={[
                       s.dayNum,
@@ -212,8 +214,8 @@ export default function SubscriptionsScreen() {
                         color: isSelected
                           ? '#FFFFFF'
                           : isToday
-                          ? palette.text
-                          : palette.text,
+                            ? palette.text
+                            : palette.text,
                         fontWeight: (isToday || isSelected) ? '700' : '500',
                       },
                       !hasSubs && !isSelected && !isToday && { opacity: 0.4 },
@@ -232,8 +234,8 @@ export default function SubscriptionsScreen() {
                             backgroundColor: isSelected
                               ? '#FFFFFF'
                               : daySubs[0].color && !['#FFFFFF', '#000000', '#111111'].includes(daySubs[0].color)
-                              ? daySubs[0].color
-                              : palette.primary,
+                                ? daySubs[0].color
+                                : palette.primary,
                           }
                         ]}
                       />
@@ -321,7 +323,7 @@ export default function SubscriptionsScreen() {
                               {appDef ? (
                                 <BrandIcon path={appDef.icon.path} size={24} color={accentColor} />
                               ) : sub.icon?.startsWith('http') ? (
-                                <Image source={{ uri: sub.icon }} style={{ width: 28, height: 28, borderRadius: 8, resizeMode: 'contain' }} />
+                                <Image source={{ uri: sub.icon }} style={{ width: 28, height: 28, borderRadius: 8 }} contentFit="contain" />
                               ) : (
                                 <Text style={[s.expandedIconLetter, { color: accentColor }]}>{sub.name.charAt(0).toUpperCase()}</Text>
                               )}
@@ -350,7 +352,14 @@ export default function SubscriptionsScreen() {
                               <Text style={[s.detailLabel, { color: palette.muted }]}>Payment info</Text>
                               <View style={s.detailValueRow}>
                                 <Text style={[s.detailValue, { color: palette.text }]}>{getPaymentMethod(sub.notes)}</Text>
-                                <Pressable style={[s.actionBtn, { borderColor: accentColor }]} onPress={(e) => { e.stopPropagation(); router.push(`/subscription/${sub.id}`); }}>
+                                <Pressable
+                                  style={({ pressed }) => [
+                                    s.actionBtn,
+                                    { borderColor: accentColor },
+                                    pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] },
+                                  ]}
+                                  onPress={(e) => { e.stopPropagation(); router.push(`/subscription/${sub.id}`); }}
+                                >
                                   <Text style={[s.actionBtnText, { color: accentColor }]}>Manage</Text>
                                 </Pressable>
                               </View>
@@ -359,14 +368,27 @@ export default function SubscriptionsScreen() {
                               <Text style={[s.detailLabel, { color: palette.muted }]}>Plan details</Text>
                               <View style={s.detailValueRow}>
                                 <Text style={[s.detailValue, { color: palette.text }]}>{sub.planName || 'Standard'}</Text>
-                                <Pressable style={[s.actionBtn, { borderColor: accentColor }]} onPress={(e) => { e.stopPropagation(); router.push(`/subscription/${sub.id}`); }}>
+                                <Pressable
+                                  style={({ pressed }) => [
+                                    s.actionBtn,
+                                    { borderColor: accentColor },
+                                    pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] },
+                                  ]}
+                                  onPress={(e) => { e.stopPropagation(); router.push(`/subscription/${sub.id}`); }}
+                                >
                                   <Text style={[s.actionBtnText, { color: accentColor }]}>Change</Text>
                                 </Pressable>
                               </View>
                             </View>
                           </View>
 
-                          <Pressable style={s.cancelBtn} onPress={(e) => { e.stopPropagation(); removeSubscription(sub.id); }}>
+                          <Pressable
+                            style={({ pressed }) => [
+                              s.cancelBtn,
+                              pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
+                            ]}
+                            onPress={(e) => { e.stopPropagation(); removeSubscription(sub.id); }}
+                          >
                             <Text style={[s.cancelBtnText, { color: palette.danger }]}>Cancel subscription</Text>
                           </Pressable>
                         </Animated.View>
@@ -381,7 +403,7 @@ export default function SubscriptionsScreen() {
                             {appDef ? (
                               <BrandIcon path={appDef.icon.path} size={24} color={accentColor} />
                             ) : sub.icon?.startsWith('http') ? (
-                              <Image source={{ uri: sub.icon }} style={{ width: 28, height: 28, borderRadius: 8, resizeMode: 'contain' }} />
+                              <Image source={{ uri: sub.icon }} style={{ width: 28, height: 28, borderRadius: 8 }} contentFit="contain" />
                             ) : (
                               <Text style={[s.normalIconLetter, { color: accentColor }]}>
                                 {sub.name.charAt(0).toUpperCase()}
@@ -436,8 +458,8 @@ function SubRow({
     sub.color && !['#FFFFFF', '#000000', '#111111'].includes(sub.color)
       ? sub.color
       : appDef?.icon.hex
-      ? `#${appDef.icon.hex}`
-      : palette.primary;
+        ? `#${appDef.icon.hex}`
+        : palette.primary;
 
   const nextISO = getEffectiveNextBillingDate(sub);
   const relLabel = getRelativeRenewalLabel(nextISO);
@@ -476,14 +498,14 @@ function SubRow({
         <View style={[sr.badge, {
           backgroundColor:
             relLabel === 'Today' ? palette.danger + '20' :
-            relLabel === 'Tomorrow' ? palette.warning + '20' :
-            palette.primary + '15',
+              relLabel === 'Tomorrow' ? palette.warning + '20' :
+                palette.primary + '15',
         }]}>
           <Text style={[sr.badgeText, {
             color:
               relLabel === 'Today' ? palette.danger :
-              relLabel === 'Tomorrow' ? palette.warning :
-              palette.primary,
+                relLabel === 'Tomorrow' ? palette.warning :
+                  palette.primary,
           }]}>
             {relLabel}
           </Text>
@@ -495,36 +517,38 @@ function SubRow({
 
 // ── Styles ──
 
-const createStyles = (palette: any) =>
-  StyleSheet.create({
+const createStyles = (palette: any) => {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
     screen: { flex: 1 },
     scroll: {
-      paddingHorizontal: 16,
-      paddingTop: 16,
+      paddingHorizontal: tokens.layout.screenPadding,
+      paddingTop: tokens.spacing.lg,
     },
     metaRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 8,
-      marginBottom: 12,
+      paddingHorizontal: 4,
+      marginBottom: tokens.spacing.md,
     },
     metaTitle: {
-      fontSize: 20,
-      fontWeight: '800',
+      fontSize: tokens.typography.titleMedium.fontSize,
+      fontWeight: tokens.typography.titleMedium.fontWeight,
     },
     metaCount: {
-      fontSize: 14,
+      fontSize: tokens.typography.bodySmall.fontSize,
       fontWeight: '600',
     },
     calendarCard: {
       backgroundColor: palette.surface,
-      borderRadius: 24,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: palette.line,
-      marginBottom: 20,
-      boxShadow: '0 4px 8px rgba(0, 0, 0, 0.02)',
+      borderRadius: tokens.layout.cardRadius,
+      padding: tokens.spacing.lg,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      marginBottom: tokens.spacing.xl,
+      ...tokens.shadows.clayCard,
     },
     calendarHeader: {
       flexDirection: 'row',
@@ -534,33 +558,35 @@ const createStyles = (palette: any) =>
       paddingHorizontal: 8,
     },
     navBtn: {
-      width: 32,
-      height: 32,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: palette.line,
+      width: 36,
+      height: 36,
+      borderRadius: tokens.layout.squircleRadius,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       alignItems: 'center',
       justifyContent: 'center',
+      ...tokens.shadows.claySubtle,
     },
     titleBlock: {
       alignItems: 'center',
     },
     monthTitle: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: '800',
     },
     weekRow: {
       flexDirection: 'row',
       marginBottom: 8,
-      borderBottomWidth: 1,
-      borderBottomColor: palette.line + '44',
+      borderBottomWidth: tokens.border.width,
+      borderBottomColor: palette.border,
       paddingBottom: 8,
     },
     weekDayLabel: {
       flex: 1,
       textAlign: 'center',
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: '700',
     },
     grid: {
       flexDirection: 'row',
@@ -582,7 +608,7 @@ const createStyles = (palette: any) =>
     },
     dayNum: {
       fontSize: 14,
-      fontWeight: '500',
+      fontWeight: '600',
     },
     dots: {
       position: 'absolute',
@@ -593,9 +619,9 @@ const createStyles = (palette: any) =>
       width: '100%',
     },
     dot: {
-      width: 4,
-      height: 4,
-      borderRadius: 2,
+      width: 5,
+      height: 5,
+      borderRadius: 3,
     },
     selectedDaySection: {
       marginBottom: 24,
@@ -606,16 +632,19 @@ const createStyles = (palette: any) =>
     },
     sectionSubtitle: {
       fontSize: 15,
-      fontWeight: '700',
-      marginBottom: 4,
+      fontWeight: '800',
+      marginBottom: 6,
     },
     emptyStateCard: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: 16,
-      borderRadius: 18,
-      borderWidth: 1,
+      borderRadius: tokens.layout.cardRadius,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      ...tokens.shadows.clayCard,
     },
     emptyStateTextContainer: {
       flex: 1,
@@ -624,18 +653,24 @@ const createStyles = (palette: any) =>
     },
     emptyStateTitle: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: '800',
+      color: palette.text,
     },
     emptyStateSubtitle: {
       fontSize: 13,
-      fontWeight: '500',
+      fontWeight: '600',
+      color: palette.muted,
     },
     emptyStateIconContainer: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: tokens.layout.squircleRadius,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: palette.surface,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      ...tokens.shadows.claySubtle,
     },
     listSection: {
       marginTop: 8,
@@ -652,25 +687,31 @@ const createStyles = (palette: any) =>
       fontWeight: '800',
     },
     summaryPill: {
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     summaryText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: '800',
+      color: palette.text,
     },
     card: {
       backgroundColor: palette.surface,
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: tokens.layout.cardRadius,
+      padding: tokens.spacing.lg,
       minHeight: 82,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      borderWidth: 1,
-      borderColor: palette.line,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       borderLeftWidth: 4,
+      ...tokens.shadows.claySubtle,
     },
     cardLeft: {
       flexDirection: 'row',
@@ -686,13 +727,14 @@ const createStyles = (palette: any) =>
     iconBox: {
       width: 48,
       height: 48,
-      borderRadius: 12,
-      backgroundColor: palette.background,
-      borderWidth: 1,
-      borderColor: palette.line,
+      borderRadius: tokens.layout.squircleRadius,
+      backgroundColor: palette.surface,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       justifyContent: 'center',
       alignItems: 'center',
       flexShrink: 0,
+      ...tokens.shadows.claySubtle,
     },
     normalIconLetter: {
       fontSize: 20,
@@ -701,7 +743,7 @@ const createStyles = (palette: any) =>
     cardTitle: {
       fontSize: 16,
       lineHeight: 21,
-      fontWeight: '700',
+      fontWeight: '800',
     },
     cardSubtitle: {
       fontSize: 13,
@@ -717,7 +759,7 @@ const createStyles = (palette: any) =>
     cardPrice: {
       fontSize: 16,
       lineHeight: 21,
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
     cardDuration: {
       fontSize: 13,
@@ -726,12 +768,13 @@ const createStyles = (palette: any) =>
     },
     expandedCard: {
       backgroundColor: palette.surface,
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: tokens.layout.cardRadius,
+      padding: tokens.spacing.lg,
       overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: palette.line,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       borderLeftWidth: 4,
+      ...tokens.shadows.clayCard,
     },
     expandedTop: {
       flexDirection: 'row',
@@ -742,20 +785,21 @@ const createStyles = (palette: any) =>
     expandedIconBox: {
       width: 48,
       height: 48,
-      borderRadius: 12,
-      backgroundColor: palette.background,
-      borderWidth: 1,
-      borderColor: palette.line,
+      borderRadius: tokens.layout.squircleRadius,
+      backgroundColor: palette.surface,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       justifyContent: 'center',
       alignItems: 'center',
+      ...tokens.shadows.claySubtle,
     },
     expandedIconLetter: {
       fontSize: 24,
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
     expandedTitle: {
       fontSize: 18,
-      fontWeight: 'bold',
+      fontWeight: '800',
     },
     expandedSubtitle: {
       fontSize: 14,
@@ -763,7 +807,7 @@ const createStyles = (palette: any) =>
     },
     expandedPrice: {
       fontSize: 18,
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
     detailsBlock: {
       gap: 10,
@@ -771,8 +815,8 @@ const createStyles = (palette: any) =>
     },
     detailRow: {
       gap: 8,
-      borderTopWidth: 1,
-      borderTopColor: palette.line,
+      borderTopWidth: tokens.border.width,
+      borderTopColor: palette.border,
       paddingTop: 10,
     },
     detailLabel: {
@@ -796,32 +840,38 @@ const createStyles = (palette: any) =>
     },
     actionBtn: {
       paddingHorizontal: 16,
-      paddingVertical: 6,
-      borderRadius: 10,
-      borderWidth: 1,
+      paddingVertical: 7,
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       flexShrink: 0,
+      ...tokens.shadows.claySubtle,
     },
     actionBtnText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: '800',
     },
     cancelBtn: {
-      backgroundColor: palette.background,
+      backgroundColor: palette.surface,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: tokens.radius.button,
       alignItems: 'center',
-      borderWidth: 1,
-      borderColor: palette.line,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      ...tokens.shadows.claySubtle,
     },
     cancelBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: '800',
     },
     pausedBadge: {
       backgroundColor: '#F59E0B20',
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: tokens.layout.chipRadius,
+      borderWidth: tokens.border.width,
+      borderColor: '#F59E0B',
     },
     pausedText: {
       color: '#F59E0B',
@@ -832,59 +882,72 @@ const createStyles = (palette: any) =>
       marginBottom: 12,
     },
   });
+};
 
-const createSubRowStyles = (palette: any) =>
-  StyleSheet.create({
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 14,
-      padding: 14,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: palette.line,
-    },
-    iconBox: {
-      width: 40,
-      height: 40,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexShrink: 0,
-    },
-    iconLetter: {
-      fontSize: 18,
-      fontWeight: '800',
-    },
-    info: {
-      flex: 1,
-      gap: 3,
-      minWidth: 0,
-    },
-    name: {
-      fontSize: 15,
-      fontWeight: '700',
-    },
-    date: {
-      fontSize: 12,
-      fontWeight: '500',
-    },
-    right: {
-      alignItems: 'flex-end',
-      gap: 4,
-      flexShrink: 0,
-    },
-    amount: {
-      fontSize: 15,
-      fontWeight: '800',
-    },
-    badge: {
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 10,
-    },
-    badgeText: {
-      fontSize: 11,
-      fontWeight: '700',
-    },
-  });
+  const createSubRowStyles = (palette: any) => {
+    const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+    return StyleSheet.create({
+      row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        padding: 14,
+        borderRadius: tokens.layout.cardRadius,
+        borderWidth: tokens.border.width,
+        borderColor: highlightRim,
+        backgroundColor: palette.surface,
+        ...tokens.shadows.claySubtle,
+      },
+      iconBox: {
+        width: 44,
+        height: 44,
+        borderRadius: tokens.layout.squircleRadius,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        backgroundColor: palette.surface,
+        borderWidth: tokens.border.width,
+        borderColor: highlightRim,
+        ...tokens.shadows.claySubtle,
+      },
+      iconLetter: {
+        fontSize: 18,
+        fontWeight: '900',
+        color: palette.text,
+      },
+      info: {
+        flex: 1,
+        gap: 3,
+        minWidth: 0,
+      },
+      name: {
+        fontSize: 15,
+        fontWeight: '800',
+      },
+      date: {
+        fontSize: 12,
+        fontWeight: '600',
+      },
+      right: {
+        alignItems: 'flex-end',
+        gap: 4,
+        flexShrink: 0,
+      },
+      amount: {
+        fontSize: 15,
+        fontWeight: '900',
+      },
+      badge: {
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: tokens.layout.chipRadius,
+        borderWidth: tokens.border.width,
+        borderColor: palette.border,
+      },
+      badgeText: {
+        fontSize: 11,
+        fontWeight: '800',
+      },
+    });
+};

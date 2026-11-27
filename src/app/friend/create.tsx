@@ -1,21 +1,17 @@
+import { AppButton, AppTextInput, ScreenContainer, ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { useAppData } from '@/contexts/app-data';
 import { useTheme } from '@/contexts/theme';
 import { createSplitFriend } from '@/services/splitFriendService';
-import { router, useNavigation } from 'expo-router';
-import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const COLORS = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444', '#8B5CF6', '#14B8A6'];
 
@@ -23,11 +19,7 @@ export default function CreateSplitFriendScreen() {
   "use no memo";
 
   const { palette } = useTheme();
-  const insets = useSafeAreaInsets();
   const { user } = useAppData();
-  const navigation = useNavigation();
-  // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
-  const styles = useMemo(() => createStyles(palette), [palette]);
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -35,8 +27,7 @@ export default function CreateSplitFriendScreen() {
   const [color, setColor] = useState(COLORS[0]);
   const [saving, setSaving] = useState(false);
 
-  // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
-  const save = useCallback(async () => {
+  const handleSave = async () => {
     const name = displayName.trim();
     if (!name) {
       Alert.alert('Name required', 'Enter how you call this person.');
@@ -57,67 +48,68 @@ export default function CreateSplitFriendScreen() {
       Alert.alert('Error', 'Could not save profile.');
       setSaving(false);
     }
-  }, [color, displayName, email, note, user]);
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () =>
-        saving ? (
-          <ActivityIndicator style={{ marginRight: 12 }} color={palette.primary} />
-        ) : (
-          <Pressable onPress={save} style={{ marginRight: 12 }}>
-            <Text style={{ color: palette.primary, fontWeight: '800', fontSize: 16 }}>Save</Text>
-          </Pressable>
-        ),
-    });
-  }, [navigation, palette.primary, save, saving]);
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: palette.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <ScreenContainer
+      scrollable
+      header={
+        <ScreenHeader
+          title="New split friend"
+          rightAction={
+            <Pressable
+              onPress={handleSave}
+              disabled={saving}
+              hitSlop={8}
+              style={{
+                backgroundColor: palette.primary,
+                paddingHorizontal: 16,
+                paddingVertical: 7,
+                borderRadius: tokens.radius.full,
+                borderWidth: tokens.border.width,
+                borderColor: 'rgba(255, 255, 255, 0.5)',
+                ...tokens.shadows.clayButtonPrimary,
+                marginRight: 4,
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14 }}>
+                {saving ? 'Saving...' : 'Save'}
+              </Text>
+            </Pressable>
+          }
+        />
+      }
     >
-      <ScrollView
-        contentInset={{ bottom: insets.bottom + 32 }}
-        scrollIndicatorInsets={{ bottom: insets.bottom + 32 }}
-        contentContainerStyle={{ padding: 16 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={[styles.label, { color: palette.muted }]}>Display name</Text>
-        <TextInput
-          style={[styles.input, { color: palette.text, borderColor: palette.line, backgroundColor: palette.surface }]}
+      <View style={{ paddingTop: tokens.spacing.md }}>
+        <AppTextInput
+          label="Display name"
           value={displayName}
           onChangeText={setDisplayName}
           placeholder="e.g. Alex"
-          placeholderTextColor={palette.muted}
+          leadingIcon="account-outline"
         />
 
-        <Text style={[styles.label, { color: palette.muted }]}>Email (optional)</Text>
-        <TextInput
-          style={[styles.input, { color: palette.text, borderColor: palette.line, backgroundColor: palette.surface }]}
+        <AppTextInput
+          label="Email (optional)"
           value={email}
           onChangeText={setEmail}
           placeholder="For payment reminders"
-          placeholderTextColor={palette.muted}
+          leadingIcon="email-outline"
           keyboardType="email-address"
           autoCapitalize="none"
         />
 
-        <Text style={[styles.label, { color: palette.muted }]}>Note (optional)</Text>
-        <TextInput
-          style={[
-            styles.input,
-            styles.multiline,
-            { color: palette.text, borderColor: palette.line, backgroundColor: palette.surface },
-          ]}
+        <AppTextInput
+          label="Note (optional)"
           value={note}
           onChangeText={setNote}
           placeholder="Bank details, handle, etc."
-          placeholderTextColor={palette.muted}
+          leadingIcon="note-text-outline"
           multiline
+          numberOfLines={3}
         />
 
-        <Text style={[styles.label, { color: palette.muted }]}>Color</Text>
+        <Text style={[styles.colorLabel, { color: palette.text }]}>Color theme</Text>
         <View style={styles.colorRow}>
           {COLORS.map((c) => (
             <Pressable
@@ -131,23 +123,37 @@ export default function CreateSplitFriendScreen() {
             />
           ))}
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+
+        <AppButton
+          label="Create Friend Profile"
+          onPress={handleSave}
+          loading={saving}
+          variant="primary"
+          size="lg"
+          style={{ marginTop: tokens.spacing.xxl }}
+        />
+      </View>
+    </ScreenContainer>
   );
 }
 
-function createStyles(palette: any) {
-  return StyleSheet.create({
-    label: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, marginTop: 16 },
-    input: {
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: 14,
-      paddingVertical: Platform.OS === 'ios' ? 14 : 12,
-      fontSize: 16,
-    },
-    multiline: { minHeight: 88, textAlignVertical: 'top' },
-    colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 },
-    colorDot: { width: 36, height: 36, borderRadius: 18 },
-  });
-}
+const styles = StyleSheet.create({
+  colorLabel: {
+    fontSize: tokens.typography.caption.fontSize,
+    fontWeight: '700',
+    marginBottom: tokens.spacing.sm,
+    marginTop: tokens.spacing.xs,
+  },
+  colorRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 4,
+    marginBottom: tokens.spacing.lg,
+  },
+  colorDot: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+});

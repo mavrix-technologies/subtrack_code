@@ -1,11 +1,14 @@
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import * as Haptics from 'expo-haptics';
 import { router, Tabs } from 'expo-router';
+import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+type AppTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 import { Icon } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/contexts/theme';
+import { tokens } from '@/constants/design-tokens';
 
 const tabItems: Record<string, { icon: string; selectedIcon: string; label: string }> = {
   index:         { icon: 'view-dashboard-outline', selectedIcon: 'view-dashboard',  label: 'Home' },
@@ -40,46 +43,49 @@ function TabButton({
 
   if (!item) return null;
 
-  const activeColor = palette.primary;
-  const inactiveColor = 'rgba(255,255,255,0.75)';
-
   return (
     <Pressable
       key={route.key}
       onPress={handlePress}
-      android_ripple={{ color: palette.primary + '33', borderless: true, radius: 28 }}
-      style={{
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 2,
-        paddingHorizontal: 4,
-        flex: 1,
-        minWidth: 0,
-      }}
+      style={({ pressed }) => [
+        {
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingVertical: 4,
+          paddingHorizontal: 4,
+          flex: 1,
+          minWidth: 0,
+        },
+        pressed && { transform: [{ scale: 0.95 }] },
+      ]}
     >
       <View style={{ alignItems: 'center', gap: 3, minWidth: 0 }}>
         <View
           style={{
-            minWidth: 42,
-            height: 30,
+            minWidth: 46,
+            height: 32,
+            borderRadius: tokens.radius.full,
             alignItems: 'center',
             justifyContent: 'center',
+            backgroundColor: focused
+              ? (palette.isDark ? '#FF6B00' : '#FF5C00')
+              : 'transparent',
+            borderWidth: 0,
+            ...(focused ? tokens.shadows.subtle : {}),
           }}
         >
           <Icon
             source={focused ? item.selectedIcon : item.icon}
-            size={24}
-            color={focused ? activeColor : inactiveColor}
+            size={22}
+            color={focused ? '#FFFFFF' : palette.muted}
           />
         </View>
         <Text
           style={{
-            // react-doctor-disable-next-line react-doctor/no-tiny-text
-            // react-doctor-disable-next-line react-doctor/no-tiny-text
-            fontSize: 10,
-            fontWeight: focused ? '800' : '600',
-            color: focused ? activeColor : inactiveColor,
-            letterSpacing: 0,
+            fontSize: 11,
+            fontWeight: focused ? '900' : '700',
+            color: focused ? (palette.isDark ? '#FFFFFF' : '#FF5C00') : palette.muted,
+            letterSpacing: 0.1,
           }}
           numberOfLines={1}
         >
@@ -90,7 +96,7 @@ function TabButton({
   );
 }
 
-function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
   const focusedRoute = state.routes[state.index];
@@ -103,23 +109,25 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
   return (
     <View
-      style={
-        // react-doctor-disable-next-line react-doctor/no-inline-exhaustive-style
-        {
-          position: 'absolute',
+      style={{
+        position: 'absolute',
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: palette.navBackground,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
+        backgroundColor: palette.surface,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        borderTopWidth: 2.5,
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderTopColor: palette.border,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-around',
-        paddingHorizontal: 10,
-        paddingTop: 10,
+        paddingHorizontal: 12,
+        paddingTop: 8,
         paddingBottom: Math.max(12, insets.bottom + 4),
-        boxShadow: '0 -10px 25px -5px rgba(0, 0, 0, 0.25)',
+        ...tokens.shadows.floating,
       }}
     >
       {tabs.map((name) => {
@@ -145,19 +153,22 @@ export default function TabsLayout() {
   const headerIconButton = {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: tokens.radius.squircle,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
+    ...tokens.shadows.subtle,
   };
   const headerIconButtonNeutral = {
     ...headerIconButton,
     backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.line,
   };
   const headerIconButtonPrimary = {
     ...headerIconButton,
     backgroundColor: palette.primary,
+    borderWidth: 0,
+    ...tokens.shadows.buttonPrimary,
   };
 
   return (
@@ -165,8 +176,10 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: true,
         headerShadowVisible: false,
-        headerStyle: { backgroundColor: palette.background },
-        headerTitleStyle: { color: palette.text, fontWeight: '700' },
+        headerStyle: {
+          backgroundColor: palette.background,
+        },
+        headerTitleStyle: { color: palette.text, fontWeight: '800' },
         headerTintColor: palette.text,
         /** Same background as app to avoid a flash between tab panels */
         sceneStyle: { backgroundColor: palette.background },
@@ -188,7 +201,20 @@ export default function TabsLayout() {
         options={{
           title: 'Subscriptions',
           headerRight: () => (
-            <Pressable style={[headerIconButtonPrimary, { marginRight: 10 }]} onPress={() => router.push('/add')}>
+            <Pressable
+              style={({ pressed }) => [
+                headerIconButtonPrimary,
+                { marginRight: 16 },
+                pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+              ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push('/add');
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Add subscription"
+            >
               <Icon source="plus" size={20} color="#FFFFFF" />
             </Pressable>
           ),
@@ -199,11 +225,35 @@ export default function TabsLayout() {
         options={{
           title: 'Expenses',
           headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 10 }}>
-              <Pressable style={headerIconButtonNeutral} onPress={() => router.push('/friends')}>
-                <Icon source="account-heart-outline" size={22} color={palette.text} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 16 }}>
+              <Pressable
+                style={({ pressed }) => [
+                  headerIconButtonNeutral,
+                  pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/friends');
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Split friends"
+              >
+                <Icon source="account-heart-outline" size={20} color={palette.text} />
               </Pressable>
-              <Pressable style={headerIconButtonPrimary} onPress={() => router.push('/add-expense')}>
+              <Pressable
+                style={({ pressed }) => [
+                  headerIconButtonPrimary,
+                  pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/add-expense');
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Add expense"
+              >
                 <Icon source="plus" size={20} color="#FFFFFF" />
               </Pressable>
             </View>
@@ -215,11 +265,35 @@ export default function TabsLayout() {
         options={{
           title: 'Invoices',
           headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 10 }}>
-              <Pressable style={headerIconButtonNeutral} onPress={() => router.push('/invoice/scan')}>
-                <Icon source="camera-outline" size={21} color={palette.text} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 16 }}>
+              <Pressable
+                style={({ pressed }) => [
+                  headerIconButtonNeutral,
+                  pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/invoice/scan');
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Scan invoice receipt"
+              >
+                <Icon source="camera-outline" size={20} color={palette.text} />
               </Pressable>
-              <Pressable style={headerIconButtonPrimary} onPress={() => router.push('/invoice/create')}>
+              <Pressable
+                style={({ pressed }) => [
+                  headerIconButtonPrimary,
+                  pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/invoice/create');
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Create invoice"
+              >
                 <Icon source="plus" size={20} color="#FFFFFF" />
               </Pressable>
             </View>

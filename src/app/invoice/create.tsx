@@ -1,4 +1,6 @@
 import SignaturePadModal from '@/components/common/SignaturePadModal';
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency, useInvoiceBrand } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
@@ -227,6 +229,28 @@ export default function CreateInvoiceScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 72 : 0}
     >
+      <View style={{ paddingTop: insets.top }}>
+        <ScreenHeader
+          title="New Invoice"
+          rightAction={
+            <Pressable
+              onPress={handleSave}
+              disabled={submitting}
+              style={({ pressed }) => [
+                S.saveBtn,
+                { backgroundColor: palette.primary },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              {submitting ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={S.saveBtnText}>Save</Text>
+              )}
+            </Pressable>
+          }
+        />
+      </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -590,7 +614,7 @@ export default function CreateInvoiceScreen() {
               >
                 {editLogo ? (
                   <View style={{ alignItems: 'center', gap: 8 }}>
-                    <Image source={{ uri: editLogo }} style={{ width: 140, height: 52, resizeMode: 'contain' }} />
+                    <Image source={{ uri: editLogo }} style={{ width: 140, height: 52 }} contentFit="contain" />
                     <Text style={{ fontSize: 12, color: palette.primary, fontWeight: '600' }}>Tap to change</Text>
                   </View>
                 ) : (
@@ -620,7 +644,7 @@ export default function CreateInvoiceScreen() {
               >
                 {editSig ? (
                   <View style={{ alignItems: 'center', gap: 8 }}>
-                    <Image source={{ uri: editSig }} style={{ width: 160, height: 60, resizeMode: 'contain' }} />
+                    <Image source={{ uri: editSig }} style={{ width: 160, height: 60 }} contentFit="contain" />
                     <Text style={{ fontSize: 12, color: palette.primary, fontWeight: '600' }}>Tap to change</Text>
                   </View>
                 ) : (
@@ -689,7 +713,7 @@ export default function CreateInvoiceScreen() {
 
 function SLabel({ text, palette }: { text: string; palette: any }) {
   return (
-    <Text style={{ fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.7, color: palette.muted, marginHorizontal: 20, marginTop: 22, marginBottom: 7 }}>
+    <Text style={{ fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.7, color: palette.muted, marginHorizontal: tokens.layout.screenPadding, marginTop: 22, marginBottom: 7 }}>
       {text}
     </Text>
   );
@@ -736,34 +760,36 @@ function SField({ icon, placeholder, value, onChangeText, keyboardType, multilin
 function createStyles(palette: any) {
   return StyleSheet.create({
     root:          { flex: 1, backgroundColor: palette.background },
-    hero:          { marginHorizontal: 16, marginTop: 10, borderRadius: 20, padding: 24, alignItems: 'center', gap: 4 },
+    saveBtn:       { paddingHorizontal: 16, paddingVertical: 7, borderRadius: tokens.radius.full },
+    saveBtnText:   { color: '#fff', fontWeight: '700', fontSize: 14 },
+    hero:          { marginHorizontal: tokens.layout.screenPadding, marginTop: 10, borderRadius: tokens.layout.cardRadius, padding: 24, alignItems: 'center', gap: 4 },
     heroInvNum:    { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
     heroAmount:    { color: '#fff', fontSize: 42, fontWeight: '900', letterSpacing: 0 },
     heroSub:       { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 2 },
-    card:          { marginHorizontal: 16, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+    card:          { marginHorizontal: tokens.layout.screenPadding, borderRadius: tokens.layout.cardRadius, borderWidth: 1, overflow: 'hidden' },
     dateRow:       { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 16, minHeight: 64 },
     dateLabel:     { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 3 },
     dateValue:     { fontSize: 15, fontWeight: '500' },
     itemBlock:     { padding: 14, gap: 10 },
     itemTopRow:    { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    itemNameInput: { flex: 1, height: 48, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, fontSize: 15, fontWeight: '500' },
-    itemDescInput: { height: 40, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, fontSize: 13 },
+    itemNameInput: { flex: 1, height: 48, borderWidth: 1, borderRadius: tokens.layout.inputRadius, paddingHorizontal: 14, fontSize: 15, fontWeight: '500' },
+    itemDescInput: { height: 40, borderWidth: 1, borderRadius: tokens.layout.inputRadius, paddingHorizontal: 14, fontSize: 13 },
     deleteBtn:     { padding: 6 },
     itemBottomRow: { flexDirection: 'row', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 },
     inputGroup:    { flex: 1, minWidth: 88, gap: 5 },
     inputLabel:    { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
-    numBox:        { flexDirection: 'row', alignItems: 'center', height: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 10 },
+    numBox:        { flexDirection: 'row', alignItems: 'center', height: 44, borderWidth: 1, borderRadius: tokens.layout.inputRadius, paddingHorizontal: 10 },
     numSym:        { fontSize: 14 },
     numField:      { flex: 1, fontSize: 15, fontWeight: '600', paddingVertical: 0 },
     stepper:       { flexDirection: 'row', alignItems: 'center', height: 44, gap: 6 },
-    stepBtn:       { width: 34, height: 34, borderRadius: 8, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
+    stepBtn:       { width: 34, height: 34, borderRadius: tokens.radius.sm, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
     stepVal:       { fontSize: 16, fontWeight: '700', minWidth: 24, textAlign: 'center' },
     lineTotal:     { fontSize: 16, fontWeight: '800', textAlign: 'right' },
     addRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 16 },
     addRowText:    { fontSize: 14, fontWeight: '600' },
     taxRow:        { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
     taxLabel:      { flex: 1, fontSize: 15, fontWeight: '500' },
-    segmented:     { flexDirection: 'row', borderWidth: 1, borderRadius: 8, overflow: 'hidden', alignSelf: 'flex-start' },
+    segmented:     { flexDirection: 'row', borderWidth: 1, borderRadius: tokens.radius.sm, overflow: 'hidden', alignSelf: 'flex-start' },
     segBtn:        { paddingHorizontal: 14, paddingVertical: 7 },
     segBtnText:    { fontSize: 12, fontWeight: '700' },
     summaryRow:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13 },
@@ -774,10 +800,10 @@ function createStyles(palette: any) {
     totalValue:    { fontSize: 22, fontWeight: '900' },
     multilineInput:{ paddingHorizontal: 16, paddingVertical: 14, fontSize: 15, minHeight: 80, textAlignVertical: 'top' },
     // Branding
-    brandHeader:   { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 22, borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 14 },
+    brandHeader:   { flexDirection: 'row', alignItems: 'center', marginHorizontal: tokens.layout.screenPadding, marginTop: 22, borderRadius: tokens.layout.cardRadius, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 14 },
     brandField:    { paddingHorizontal: 16, paddingVertical: 14 },
     brandLabel:    { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
-    brandInput:    { height: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, fontSize: 15 },
-    imagePicker:   { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 12, minHeight: 90, justifyContent: 'center', alignItems: 'center', padding: 16 },
+    brandInput:    { height: 46, borderWidth: 1, borderRadius: tokens.layout.inputRadius, paddingHorizontal: 14, fontSize: 15 },
+    imagePicker:   { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: tokens.layout.cardRadius, minHeight: 90, justifyContent: 'center', alignItems: 'center', padding: 16 },
   });
 }

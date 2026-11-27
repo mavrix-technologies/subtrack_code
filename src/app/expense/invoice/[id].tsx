@@ -1,6 +1,7 @@
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
+import ReceiptPrintModal from '@/components/invoice/ReceiptPrintModal';
 import { createInvoice } from '@/services/invoiceService';
 import { useExpenseStore } from '@/store/useExpenseStore';
 import { formatShortDate } from '@/utils/dates';
@@ -26,6 +27,7 @@ export default function GenerateInvoiceScreen() {
 
   const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showReceiptAnimation, setShowReceiptAnimation] = useState(false);
 
   const expense = expenses.find((e) => e.id === id);
 
@@ -199,7 +201,9 @@ export default function GenerateInvoiceScreen() {
           <Icon source="arrow-left" size={24} color={palette.text} />
         </Pressable>
         <Text style={styles.headerTitle}>Invoice Preview</Text>
-        <View style={{ width: 40 }} />
+        <Pressable onPress={() => setShowReceiptAnimation(true)} style={styles.iconBtn}>
+          <Icon source="printer-pos" size={22} color={palette.primary} />
+        </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -275,6 +279,13 @@ export default function GenerateInvoiceScreen() {
       {/* Footer actions */}
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <Pressable
+          style={[styles.secondaryBtn, { borderColor: '#c99a4e', backgroundColor: '#c99a4e12' }]}
+          onPress={() => setShowReceiptAnimation(true)}
+        >
+          <Icon source="printer-pos" size={20} color="#b88338" />
+          <Text style={[styles.secondaryBtnText, { color: '#b88338' }]}>Print Receipt</Text>
+        </Pressable>
+        <Pressable
           style={[styles.secondaryBtn, { borderColor: palette.primary }]}
           onPress={handleExportPdf}
           disabled={exporting}
@@ -298,11 +309,34 @@ export default function GenerateInvoiceScreen() {
           ) : (
             <>
               <Icon source="content-save-outline" size={20} color="#fff" />
-              <Text style={styles.primaryBtnText}>Save Invoice</Text>
+              <Text style={styles.primaryBtnText}>Save</Text>
             </>
           )}
         </Pressable>
       </View>
+
+      {/* Receipt Printer Animation Modal */}
+      <ReceiptPrintModal
+        visible={showReceiptAnimation}
+        onClose={() => setShowReceiptAnimation(false)}
+        invoice={{
+          invoiceNumber: `INV-${expense.id.slice(0, 8).toUpperCase()}`,
+          id: expense.id,
+          clientName: 'Split Group',
+          date: expense.date,
+          status: 'paid',
+          items,
+          subtotal: expense.amount,
+          taxRate: 0,
+          taxAmount: 0,
+          discountAmount: 0,
+          total: expense.amount,
+          amountPaid: expense.amount,
+          balanceDue: 0,
+          notes: expense.notes,
+        }}
+        currencySymbol={currency.symbol}
+      />
     </View>
   );
 }

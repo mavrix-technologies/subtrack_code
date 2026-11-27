@@ -17,12 +17,20 @@ import {
   StyleSheet,
   Text,
   View,
-  InteractionManager,
   useWindowDimensions,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Icon } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+function runAfterInteractions(callback: () => void): { cancel: () => void } {
+  if (typeof (globalThis as any).requestIdleCallback !== 'undefined') {
+    const handle = (globalThis as any).requestIdleCallback(callback);
+    return { cancel: () => (globalThis as any).cancelIdleCallback(handle) };
+  }
+  const timer = setTimeout(callback, 32);
+  return { cancel: () => clearTimeout(timer) };
+}
 
 function dismissalKey(userId: string, campaign: HomeBannerCampaign) {
   return `subtrack:homeBannerDismissed:${userId}:${campaign.id}:${campaign.version}`;
@@ -46,7 +54,7 @@ export function HomeRemoteBanner() {
     let cancelled = false;
 
     if (!user) {
-      const cleanupTask = InteractionManager.runAfterInteractions(() => {
+      const cleanupTask = runAfterInteractions(() => {
         if (cancelled) return;
         setCampaign(null);
         setDismissed(false);
@@ -81,7 +89,7 @@ export function HomeRemoteBanner() {
           setActiveSlide(0);
           scrollRef.current?.scrollTo({ x: 0, animated: false });
 
-          InteractionManager.runAfterInteractions(() => {
+          runAfterInteractions(() => {
             if (!cancelled) setIsReady(true);
           });
         } catch {
@@ -92,7 +100,12 @@ export function HomeRemoteBanner() {
           setIsReady(true);
         }
       },
-      (error) => console.warn('Home banner sync failed:', error)
+      (error) => {
+        const msg = error?.message || String(error);
+        if (!msg.includes('permission') && !msg.includes('insufficient')) {
+          console.warn('Home banner sync failed:', error);
+        }
+      }
     );
 
     return () => {
@@ -179,7 +192,7 @@ export function HomeRemoteBanner() {
             {slides.map((slide, index) => (
               <View key={`${slide.title}:${slide.message}`} style={[styles.slide, { width: dialogWidth }]}>
                 {!!slide.imageUrl ? (
-                  <Image source={{ uri: slide.imageUrl }} style={styles.image} resizeMode="cover" />
+                  <Image source={{ uri: slide.imageUrl }} style={styles.image} contentFit="cover" />
                 ) : (
                   <View style={[styles.iconHero, { backgroundColor: slide.accentColor || buttonColor }]}>
                     <Icon source={slide.icon || 'creation'} size={38} color="#FFFFFF" />

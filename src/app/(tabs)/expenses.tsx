@@ -1,5 +1,6 @@
 import { InlineNativeAd } from '@/components/ads/InlineNativeAd';
 import { ExpenseItem } from '@/components/expense/ExpenseItem';
+import { tokens } from '@/constants/design-tokens';
 import { useCurrency } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
 import { isExpenseReminderConfigured, scheduleSplitReminderAlarm, sendSplitExpenseReminderEmail } from '@/services/expenseReminder';
@@ -25,6 +26,7 @@ const CATEGORIES = [
 // react-doctor-disable-next-line react-doctor/no-giant-component
 export default function ExpensesScreen() {
   const { palette } = useTheme();
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
   const styles = useMemo(() => createStyles(palette), [palette]);
   const { expenses } = useExpenseStore();
@@ -212,18 +214,19 @@ export default function ExpensesScreen() {
               return (
                 <Pressable
                   key={opt.id}
-                  style={[
+                  style={({ pressed }) => [
                     styles.filterChip,
                     isSelected
-                      ? { backgroundColor: palette.primary, borderColor: palette.primary }
-                      : { backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1 },
+                      ? { backgroundColor: palette.primary, borderColor: 'rgba(255, 255, 255, 0.5)', ...tokens.shadows.clayButtonPrimary }
+                      : { backgroundColor: palette.surface, borderColor: highlightRim, ...tokens.shadows.claySubtle },
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
                   ]}
                   onPress={() => setDateFilter(opt.id)}
                 >
-                  <Icon source={opt.icon} size={15} color={isSelected ? '#fff' : palette.muted} />
+                  <Icon source={opt.icon} size={15} color={isSelected ? '#fff' : palette.text} />
                   <Text style={[
                     styles.filterText,
-                    isSelected ? { color: '#fff', fontWeight: '700' } : { color: palette.muted },
+                    isSelected ? { color: '#fff', fontWeight: '800' } : { color: palette.text, fontWeight: '700' },
                   ]}>
                     {opt.label}
                   </Text>
@@ -233,18 +236,19 @@ export default function ExpensesScreen() {
 
             {/* Split only */}
             <Pressable
-              style={[
+              style={({ pressed }) => [
                 styles.filterChip,
                 splitOnly
-                  ? { backgroundColor: palette.primary, borderColor: palette.primary }
-                  : { backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1 },
+                  ? { backgroundColor: palette.primary, borderColor: 'rgba(255, 255, 255, 0.5)', ...tokens.shadows.clayButtonPrimary }
+                  : { backgroundColor: palette.surface, borderColor: highlightRim, ...tokens.shadows.claySubtle },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
               ]}
               onPress={() => setSplitOnly((v) => !v)}
             >
-              <Icon source="account-group-outline" size={15} color={splitOnly ? '#fff' : palette.muted} />
+              <Icon source="account-group-outline" size={15} color={splitOnly ? '#fff' : palette.text} />
               <Text style={[
                 styles.filterText,
-                splitOnly ? { color: '#fff', fontWeight: '700' } : { color: palette.muted },
+                splitOnly ? { color: '#fff', fontWeight: '800' } : { color: palette.text, fontWeight: '700' },
               ]}>
                 Split only
               </Text>
@@ -255,22 +259,23 @@ export default function ExpensesScreen() {
               return (
                 <Pressable
                   key={cat.id}
-                  style={[
+                  style={({ pressed }) => [
                     styles.filterChip,
                     isSelected
-                      ? { backgroundColor: palette.primary, borderColor: palette.primary }
-                      : { backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1 }
+                      ? { backgroundColor: palette.primary, borderColor: 'rgba(255, 255, 255, 0.5)', ...tokens.shadows.clayButtonPrimary }
+                      : { backgroundColor: palette.surface, borderColor: highlightRim, ...tokens.shadows.claySubtle },
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
                   ]}
                   onPress={() => setSelectedCategory(cat.id)}
                 >
                   <Icon
                     source={cat.icon}
                     size={15}
-                    color={isSelected ? '#fff' : palette.muted}
+                    color={isSelected ? '#fff' : palette.text}
                   />
                   <Text style={[
                     styles.filterText,
-                    isSelected ? { color: '#fff', fontWeight: '700' } : { color: palette.muted }
+                    isSelected ? { color: '#fff', fontWeight: '800' } : { color: palette.text, fontWeight: '700' }
                   ]}>
                     {cat.label}
                   </Text>
@@ -343,7 +348,7 @@ export default function ExpensesScreen() {
           </View>
         )}
 
-        <View style={{ paddingHorizontal: 24 }}>
+        <View style={{ paddingHorizontal: tokens.layout.screenPadding }}>
         {filteredExpenses.length === 0 ? (
           <View style={styles.emptyState}>
             <Icon source="cash-remove" size={48} color={palette.muted} />
@@ -392,63 +397,72 @@ export default function ExpensesScreen() {
 }
 
 function createStyles(palette: any) {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
   return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: palette.background,
     },
     searchContainer: {
-      paddingHorizontal: 24,
-      marginBottom: 16,
+      paddingHorizontal: tokens.layout.screenPadding,
+      marginBottom: tokens.spacing.md,
     },
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderWidth: 1,
-      borderRadius: 16,
-      paddingHorizontal: 12,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      borderRadius: tokens.layout.inputRadius,
+      paddingHorizontal: tokens.spacing.md,
       height: 48,
+      backgroundColor: palette.inputBg,
+      ...tokens.shadows.inset,
     },
     searchInput: {
       flex: 1,
       marginLeft: 8,
       fontSize: 15,
+      fontWeight: '600',
     },
     filterContainer: {
-      marginBottom: 16,
+      marginBottom: tokens.spacing.md,
     },
     filterScroll: {
-      paddingHorizontal: 24,
+      paddingHorizontal: tokens.layout.screenPadding,
       gap: 8,
     },
     filterChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 20,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+      borderRadius: tokens.layout.chipRadius,
+      borderWidth: tokens.border.width,
+      ...tokens.shadows.claySubtle,
     },
     filterText: {
       fontSize: 13,
-      fontWeight: '500',
+      fontWeight: '700',
     },
     reportOuter: {
-      paddingHorizontal: 24,
-      marginBottom: 18,
+      paddingHorizontal: tokens.layout.screenPadding,
+      marginBottom: tokens.spacing.lg,
     },
     inlineAdWrap: {
-      paddingHorizontal: 24,
+      paddingHorizontal: tokens.layout.screenPadding,
     },
     inlineAd: {
       marginBottom: 18,
     },
     reportPanel: {
       backgroundColor: palette.surface,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: palette.line,
-      padding: 16,
+      borderRadius: tokens.layout.cardRadius,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      padding: tokens.spacing.lg,
+      ...tokens.shadows.clayCard,
     },
     reportHeader: {
       flexDirection: 'row',
@@ -458,7 +472,7 @@ function createStyles(palette: any) {
     },
     reportTitle: {
       fontSize: 17,
-      fontWeight: '800',
+      fontWeight: '900',
       color: palette.text,
     },
     reportSub: {
@@ -490,21 +504,22 @@ function createStyles(palette: any) {
     },
     metricBox: {
       flex: 1,
-      borderWidth: 1,
-      borderColor: palette.line,
-      borderRadius: 10,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      borderRadius: tokens.layout.squircleRadius,
       padding: 12,
-      backgroundColor: palette.background,
+      backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     metricLabel: {
       fontSize: 11,
       fontWeight: '800',
-      color: palette.muted,
+      color: palette.text,
       textTransform: 'uppercase',
     },
     metricValue: {
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '900',
       color: palette.text,
       marginTop: 5,
     },

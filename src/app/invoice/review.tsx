@@ -22,6 +22,7 @@ import { useInvoiceStore, InvoiceItem } from '@/store/useInvoiceStore';
 import { useAppData } from '@/contexts/app-data';
 import { createInvoice } from '@/services/invoiceService';
 import { enqueueOfflineInvoice } from '@/services/offlineQueueService';
+import { tokens } from '@/constants/design-tokens';
 
 // react-doctor-disable-next-line react-doctor/prefer-useReducer
 // react-doctor-disable-next-line react-doctor/no-giant-component
@@ -562,7 +563,7 @@ export default function InvoiceReviewScreen() {
                       flexDirection: 'row', 
                       alignItems: 'center', 
                       justifyContent: 'space-between',
-                      backgroundColor: 'transparent',
+                      backgroundColor: palette.surface,
                       paddingTop: 10
                     }
                   ]}
@@ -595,7 +596,7 @@ export default function InvoiceReviewScreen() {
                       flexDirection: 'row', 
                       alignItems: 'center', 
                       justifyContent: 'space-between',
-                      backgroundColor: 'transparent',
+                      backgroundColor: palette.surface,
                       paddingTop: 10
                     }
                   ]}
@@ -786,15 +787,15 @@ export default function InvoiceReviewScreen() {
                     key={type}
                     onPress={() => setTaxType(type)}
                     style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: 20,
-                      borderWidth: 1,
+                      paddingHorizontal: 14,
+                      paddingVertical: 8,
+                      borderRadius: tokens.radius.chip,
+                      borderWidth: tokens.border.width,
                       borderColor: isSelected ? palette.primary : palette.border,
-                      backgroundColor: isSelected ? palette.primary + '15' : 'transparent',
+                      backgroundColor: isSelected ? palette.primary : palette.surface,
                     }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: isSelected ? '600' : '400', color: isSelected ? palette.primary : palette.text }}>
+                    <Text style={{ fontSize: 12, fontWeight: isSelected ? '800' : '600', color: isSelected ? '#FFFFFF' : palette.text }}>
                       {label}
                     </Text>
                   </Pressable>
@@ -970,25 +971,25 @@ export default function InvoiceReviewScreen() {
               style={[
                 S.chip, 
                 { 
-                  borderColor: paymentMethod === 'Paid' ? palette.success : palette.border,
-                  backgroundColor: paymentMethod === 'Paid' ? palette.success + '15' : 'transparent'
+                  borderColor: paymentMethod === 'Paid' ? palette.primary : palette.border,
+                  backgroundColor: paymentMethod === 'Paid' ? palette.primary : palette.surface,
                 }
               ]}
               onPress={() => setPaymentMethod('Paid')}
             >
-              <Text style={{ color: paymentMethod === 'Paid' ? palette.success : palette.text, fontWeight: '600' }}>Mark Paid</Text>
+              <Text style={{ color: paymentMethod === 'Paid' ? '#FFFFFF' : palette.text, fontWeight: '700' }}>Mark Paid</Text>
             </Pressable>
             <Pressable 
               style={[
                 S.chip, 
                 { 
-                  borderColor: paymentMethod === 'Unpaid' ? palette.warning : palette.border,
-                  backgroundColor: paymentMethod === 'Unpaid' ? palette.warning + '15' : 'transparent'
+                  borderColor: paymentMethod === 'Unpaid' ? palette.primary : palette.border,
+                  backgroundColor: paymentMethod === 'Unpaid' ? palette.primary : palette.surface,
                 }
               ]}
               onPress={() => setPaymentMethod('Unpaid')}
             >
-              <Text style={{ color: paymentMethod === 'Unpaid' ? palette.warning : palette.text, fontWeight: '600' }}>Mark Unpaid</Text>
+              <Text style={{ color: paymentMethod === 'Unpaid' ? '#FFFFFF' : palette.text, fontWeight: '700' }}>Mark Unpaid</Text>
             </Pressable>
           </View>
 

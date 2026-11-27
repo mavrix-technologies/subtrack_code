@@ -176,7 +176,7 @@ export default function InvoiceScanScreen() {
 
   return (
     <View style={S.container}>
-      <StatusBar style="dark" backgroundColor={palette.background} translucent={false} />
+      <StatusBar style="dark" />
 
       <View style={S.cameraStage}>
         {hasCameraPermission ? (
@@ -279,7 +279,7 @@ const createStyles = (palette: any, frameWidth: number, frameHeight: number) =>
       overflow: 'hidden',
     },
     camera: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
     },
     frameWrap: {
       width: frameWidth,
@@ -333,7 +333,7 @@ const createStyles = (palette: any, frameWidth: number, frameHeight: number) =>
       borderBottomRightRadius: 26,
     },
     loadingOverlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: 'rgba(255,255,255,0.84)',
       alignItems: 'center',
       justifyContent: 'center',

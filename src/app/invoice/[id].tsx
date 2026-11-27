@@ -1,4 +1,7 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import SignaturePadModal from '@/components/common/SignaturePadModal';
+import ReceiptPrintModal from '@/components/invoice/ReceiptPrintModal';
 import { showInvoiceExportRewardAd } from '@/components/ads/rewardedAds';
 import { InvoiceBrand, useCurrency, useInvoiceBrand } from '@/contexts/currency';
 import { useTheme } from '@/contexts/theme';
@@ -19,7 +22,6 @@ import React, { useMemo, useRef, useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {
     ActivityIndicator, Alert,
-    InteractionManager,
     Keyboard,
     KeyboardAvoidingView,
     // react-doctor-disable-next-line react-doctor/rn-prefer-reanimated
@@ -282,6 +284,7 @@ export default function InvoiceDetailScreen() {
   const [toggling, setToggling]         = useState(false);
   const [deleting, setDeleting]         = useState(false);
   const [showPreview, setShowPreview]   = useState(false);
+  const [showReceiptAnimation, setShowReceiptAnimation] = useState(false);
   const [templateId, setTemplateId]     = useState('classic');
   const bottomSheetRef                  = useRef<BottomSheet>(null);
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
@@ -431,16 +434,42 @@ export default function InvoiceDetailScreen() {
   return (
     <View style={[S.root, { paddingTop: insets.top }]}>
       {/* Header */}
-      <View style={[S.header, { borderBottomColor: palette.border }]}>
-        <Pressable onPress={() => router.back()} style={S.iconBtn}>
-          <Icon source="arrow-left" size={24} color={palette.text} />
-        </Pressable>
-        <Text style={[S.headerTitle, { color: palette.text }]}>Invoice</Text>
-        <Pressable onPress={handleDelete} style={S.iconBtn} disabled={deleting}>
-          {deleting ? <ActivityIndicator size="small" color={palette.danger} />
-            : <Icon source="trash-can-outline" size={22} color={palette.danger} />}
-        </Pressable>
-      </View>
+      <ScreenHeader
+        title="Invoice"
+        rightAction={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable
+              onPress={() => setShowReceiptAnimation(true)}
+              style={({ pressed }) => [
+                S.headerActionBtn,
+                { backgroundColor: palette.surface, borderColor: palette.border },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.94 }] },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Print Receipt"
+            >
+              <Icon source="printer-pos" size={20} color={palette.text} />
+            </Pressable>
+            <Pressable
+              onPress={handleDelete}
+              style={({ pressed }) => [
+                S.headerActionBtn,
+                { backgroundColor: palette.surface, borderColor: palette.border },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.94 }] },
+              ]}
+              disabled={deleting}
+              accessibilityRole="button"
+              accessibilityLabel="Delete Invoice"
+            >
+              {deleting ? (
+                <ActivityIndicator size="small" color={palette.danger} />
+              ) : (
+                <Icon source="trash-can-outline" size={20} color={palette.danger} />
+              )}
+            </Pressable>
+          </View>
+        }
+      />
 
       <ScrollView contentContainerStyle={S.scroll} showsVerticalScrollIndicator={false}>
         <View style={S.receiptWrap}>
@@ -648,16 +677,74 @@ export default function InvoiceDetailScreen() {
 
           {/* Action buttons */}
           <View style={S.actionsRow}>
-            <Pressable style={[S.actionBtn, { borderColor: cfg.color }]} onPress={handleToggleStatus} disabled={toggling}>
-              {toggling ? <ActivityIndicator size="small" color={cfg.color} />
-                : <><Icon source={cfg.icon} size={16} color={cfg.color} /><Text style={[S.actionBtnText, { color: cfg.color }]}>{cfg.nextLabel}</Text></>}
-            </Pressable>
-            {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
-              <Pressable style={[S.actionBtn, { borderColor: palette.success }]}
-                onPress={() => { setShowPayModal(true); setTimeout(() => bottomSheetRef.current?.expand(), 50); }}>
-                <Icon source="cash-plus" size={16} color={palette.success} />
-                <Text style={[S.actionBtnText, { color: palette.success }]}>Record Payment</Text>
-              </Pressable>
+            {invoice.status !== 'paid' && invoice.status !== 'cancelled' ? (
+              <>
+                <Pressable
+                  style={({ pressed }) => [
+                    S.actionBtn,
+                    S.actionBtnSecondary,
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+                  ]}
+                  onPress={handleToggleStatus}
+                  disabled={toggling}
+                  accessibilityRole="button"
+                >
+                  {toggling ? (
+                    <ActivityIndicator size="small" color={palette.primary} />
+                  ) : (
+                    <>
+                      <Icon source={cfg.icon} size={16} color={palette.primary} />
+                      <Text style={[S.actionBtnText, { color: palette.text }]} numberOfLines={1}>{cfg.nextLabel}</Text>
+                    </>
+                  )}
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    S.actionBtn,
+                    S.actionBtnPrimary,
+                    pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+                  ]}
+                  onPress={() => { setShowPayModal(true); setTimeout(() => bottomSheetRef.current?.expand(), 50); }}
+                  accessibilityRole="button"
+                >
+                  <Icon source="cash-plus" size={16} color="#FFFFFF" />
+                  <Text style={[S.actionBtnText, { color: '#FFFFFF' }]} numberOfLines={1}>Record Payment</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Pressable
+                  style={({ pressed }) => [
+                    S.actionBtn,
+                    S.actionBtnSecondary,
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+                  ]}
+                  onPress={handleToggleStatus}
+                  disabled={toggling}
+                  accessibilityRole="button"
+                >
+                  {toggling ? (
+                    <ActivityIndicator size="small" color={palette.primary} />
+                  ) : (
+                    <>
+                      <Icon source={cfg.icon} size={16} color={palette.primary} />
+                      <Text style={[S.actionBtnText, { color: palette.text }]} numberOfLines={1}>{cfg.nextLabel}</Text>
+                    </>
+                  )}
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    S.actionBtn,
+                    S.actionBtnSecondary,
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+                  ]}
+                  onPress={() => setShowReceiptAnimation(true)}
+                  accessibilityRole="button"
+                >
+                  <Icon source="printer-pos" size={16} color={palette.primary} />
+                  <Text style={[S.actionBtnText, { color: palette.text }]} numberOfLines={1}>Print Receipt</Text>
+                </Pressable>
+              </>
             )}
           </View>
 
@@ -679,12 +766,44 @@ export default function InvoiceDetailScreen() {
       </ScrollView>
 
       {/* Export footer */}
-      <View style={[S.footer, { paddingBottom: Math.max(insets.bottom, 20), borderTopColor: palette.border }]}>
-        <Pressable style={[S.exportBtn, { backgroundColor: palette.primary }]} onPress={() => setShowPreview(true)}>
-          <Icon source="file-pdf-box" size={20} color="#fff" />
-          <Text style={S.exportText}>Preview & Export PDF</Text>
+      <View style={[S.footer, { paddingBottom: Math.max(insets.bottom, 20), borderTopColor: palette.border, flexDirection: 'row', gap: 10 }]}>
+        <Pressable
+          style={({ pressed }) => [
+            S.exportBtn,
+            { flex: 1, backgroundColor: palette.surface, borderColor: palette.border },
+            pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+          ]}
+          onPress={() => setShowReceiptAnimation(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Print Receipt"
+        >
+          <Icon source="printer-pos" size={20} color={palette.text} />
+          <Text style={[S.exportText, { color: palette.text }]}>Print Receipt</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            S.exportBtn,
+            { flex: 1.2, backgroundColor: palette.primary, borderColor: 'rgba(255, 255, 255, 0.5)', ...tokens.shadows.clayButtonPrimary },
+            pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+          ]}
+          onPress={() => setShowPreview(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Preview PDF"
+        >
+          <Icon source="file-pdf-box" size={20} color="#FFFFFF" />
+          <Text style={[S.exportText, { color: '#FFFFFF' }]}>Preview PDF</Text>
         </Pressable>
       </View>
+
+      {/* Receipt Printer Animation Modal */}
+      <ReceiptPrintModal
+        visible={showReceiptAnimation}
+        onClose={() => setShowReceiptAnimation(false)}
+        invoice={invoiceData}
+        currencySymbol={currency.symbol}
+        brand={brand}
+      />
 
       {/* PDF Preview Modal */}
       <Modal visible={showPreview} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setShowPreview(false)}>
@@ -712,13 +831,20 @@ export default function InvoiceDetailScreen() {
               <Pressable onPress={() => setShowPayModal(false)}><Icon source="close" size={22} color={palette.muted} /></Pressable>
             </View>
             <Text style={[S.sheetLabel, { color: palette.muted }]}>AMOUNT</Text>
-            <View style={[S.sheetAmtRow, { borderColor: palette.border }]}>
+            <View style={S.sheetAmtRow}>
               <Text style={[S.sheetCurrency, { color: palette.muted }]}>{currency.symbol}</Text>
               <SheetInput style={[S.sheetAmtInput, { color: palette.text }]} value={payAmount} onChangeText={setPayAmount} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={palette.muted} />
             </View>
             <View style={S.quickFillRow}>
               {[balanceDue, balanceDue / 2, balanceDue / 4].map((amt, i) => (
-                <Pressable key={`quick-fill-${amt.toFixed(2)}`} style={[S.quickFillBtn, { borderColor: palette.border }]} onPress={() => setPayAmount(amt.toFixed(2))}>
+                <Pressable
+                  key={`quick-fill-${amt.toFixed(2)}`}
+                  style={({ pressed }) => [
+                    S.quickFillBtn,
+                    pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
+                  ]}
+                  onPress={() => setPayAmount(amt.toFixed(2))}
+                >
                   <Text style={[S.quickFillText, { color: palette.text }]}>{i === 0 ? 'Full' : i === 1 ? '½' : '¼'}</Text>
                   <Text style={[S.quickFillAmt, { color: palette.muted }]}>{currency.symbol}{amt.toFixed(2)}</Text>
                 </Pressable>
@@ -726,17 +852,35 @@ export default function InvoiceDetailScreen() {
             </View>
             <Text style={[S.sheetLabel, { color: palette.muted }]}>METHOD</Text>
             <View style={S.methodGrid}>
-              {PAYMENT_METHODS.map(m => (
-                <Pressable key={m} style={[S.methodChip, { borderColor: payMethod === m ? palette.primary : palette.border, backgroundColor: payMethod === m ? palette.primary + '18' : 'transparent' }]} onPress={() => setPayMethod(m)}>
-                  <Text style={[S.methodText, { color: payMethod === m ? palette.primary : palette.text }]}>{m}</Text>
-                </Pressable>
-              ))}
+              {PAYMENT_METHODS.map(m => {
+                const isActive = payMethod === m;
+                return (
+                  <Pressable
+                    key={m}
+                    style={({ pressed }) => [
+                      S.methodChip,
+                      isActive ? S.methodChipActive : S.methodChipInactive,
+                      pressed && { opacity: 0.9, transform: [{ scale: 0.96 }] },
+                    ]}
+                    onPress={() => setPayMethod(m)}
+                  >
+                    <Text style={[S.methodText, { color: isActive ? '#FFFFFF' : palette.text }]}>{m}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
             <Text style={[S.sheetLabel, { color: palette.muted }]}>NOTE (optional)</Text>
-            <View style={[S.sheetNoteBox, { borderColor: palette.border }]}>
+            <View style={S.sheetNoteBox}>
               <SheetInput style={[S.sheetNoteInput, { color: palette.text }]} value={payNote} onChangeText={setPayNote} placeholder="Add a note..." placeholderTextColor={palette.muted} />
             </View>
-            <Pressable style={[S.sheetSaveBtn, { backgroundColor: palette.primary }]} onPress={handleRecordPayment} disabled={recordingPay}>
+            <Pressable
+              style={({ pressed }) => [
+                S.sheetSaveBtn,
+                pressed && { opacity: 0.92, transform: [{ scale: 0.96 }, { translateY: 1 }] },
+              ]}
+              onPress={handleRecordPayment}
+              disabled={recordingPay}
+            >
               {recordingPay ? <ActivityIndicator color="#fff" /> : <Text style={S.sheetSaveTxt}>Save Payment</Text>}
             </Pressable>
           </BottomSheetScrollView>
@@ -1077,7 +1221,11 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
     new Promise<void>((resolve) => {
       const delayMs = Platform.OS === 'ios' ? 450 : 120;
       setTimeout(() => {
-        InteractionManager.runAfterInteractions(() => resolve());
+        if (typeof (globalThis as any).requestIdleCallback !== 'undefined') {
+          (globalThis as any).requestIdleCallback(() => resolve());
+        } else {
+          setTimeout(() => resolve(), 0);
+        }
       }, delayMs);
     });
 
@@ -1259,7 +1407,7 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
       >
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
           <Pressable
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(17,24,39,0.48)' }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,24,39,0.48)' }]}
             onPress={() => setShowExportSheet(false)}
           />
           <View
@@ -1330,7 +1478,7 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
         >
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <Pressable
-              style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(17,24,39,0.48)' }]}
+              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,24,39,0.48)' }]}
               onPress={() => {
                 Keyboard.dismiss();
                 setEmailRecipientModal(false);
@@ -1440,7 +1588,7 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
                     {isActive && (
                       <View style={
                         // react-doctor-disable-next-line react-doctor/no-inline-exhaustive-style
-                        { ...StyleSheet.absoluteFillObject, backgroundColor: `${palette.primary}10`, pointerEvents: 'none' }
+                        { ...StyleSheet.absoluteFill, backgroundColor: `${palette.primary}10`, pointerEvents: 'none' }
                       } />
                     )}
                     {/* checkmark badge */}
@@ -1551,7 +1699,7 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
               >
                 {editLogo ? (
                   <View style={{ width: '100%', alignItems: 'center', padding: 16 }}>
-                    <RNImage source={{ uri: editLogo }} style={{ width: 160, height: 64, resizeMode: 'contain' }} />
+                    <RNImage source={{ uri: editLogo }} style={{ width: 160, height: 64 }} contentFit="contain" />
                     <Text style={{ marginTop: 10, fontSize: 13, color: '#4f46e5', fontWeight: '600' }}>Tap to change</Text>
                   </View>
                 ) : (
@@ -1585,7 +1733,7 @@ function PdfPreviewModal({ invoice, currency, palette, templateId, onSelectTempl
                         height={72}
                       />
                     ) : (
-                      <RNImage source={{ uri: editSig }} style={{ width: 200, height: 72, resizeMode: 'contain' }} />
+                      <RNImage source={{ uri: editSig }} style={{ width: 200, height: 72 }} contentFit="contain" />
                     )}
                     <Text style={{ marginTop: 10, fontSize: 13, color: '#4f46e5', fontWeight: '600' }}>Tap to change</Text>
                   </View>
@@ -1645,20 +1793,39 @@ const pvS = StyleSheet.create({
 
 // ── Main screen styles ────────────────────────────────────────────────────────
 function createStyles(palette: any) {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
   return StyleSheet.create({
     root:          { flex: 1, backgroundColor: palette.background },
     container:     { flex: 1, backgroundColor: palette.background },
     scroll:        { paddingBottom: 32 },
-    header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+    headerActionBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      justifyContent: 'center',
+      alignItems: 'center',
+      ...tokens.shadows.claySubtle,
+    },
     iconBtn:       { padding: 8 },
     headerTitle:   { fontSize: 16, fontWeight: '700' },
-    receiptWrap:   { paddingHorizontal: 16, paddingTop: 20 },
-    paper:         { paddingHorizontal: 16, paddingVertical: 4 },
+    receiptWrap:   { paddingHorizontal: tokens.layout.screenPadding, paddingTop: 20 },
+    paper:         {
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
+      ...tokens.shadows.neoCard,
+    },
     paperHeader:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingVertical: 14 },
     brandName:     { fontSize: 19, fontWeight: '900' },
-    invLabel:      { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
+    invLabel:      { fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
     invNum:        { fontSize: 15, fontWeight: '800', marginTop: 2 },
-    statusRow:     { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, marginBottom: 4 },
+    statusRow:     { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: tokens.radius.full, borderWidth: tokens.border.width, borderColor: palette.border, marginBottom: 4 },
     statusSep:     { width: 1, height: 12, marginHorizontal: 4 },
     statusText:    { fontSize: 12, fontWeight: '700' },
     dueText:       { fontSize: 12, fontWeight: '600' },
@@ -1695,32 +1862,73 @@ function createStyles(palette: any) {
     payHistRow:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
     receiptFooter: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10 },
     footerText:    { fontSize: 11 },
-    actionsRow:    { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 8 },
-    actionBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderRadius: 12, paddingVertical: 11 },
-    actionBtnText: { fontSize: 13, fontWeight: '700' },
+    actionsRow:    { flexDirection: 'row', gap: 8, marginTop: 14, marginBottom: 8 },
+    actionBtn:     {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 5,
+      borderWidth: tokens.border.width,
+      borderRadius: tokens.radius.button,
+      paddingVertical: 12,
+      paddingHorizontal: 8,
+      minWidth: 100,
+    },
+    actionBtnPrimary: {
+      backgroundColor: palette.primary,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      ...tokens.shadows.clayButtonPrimary,
+    },
+    actionBtnSecondary: {
+      backgroundColor: palette.surface,
+      borderColor: highlightRim,
+      ...tokens.shadows.claySubtle,
+    },
+    actionBtnText: { fontSize: 12.5, fontWeight: '800', flexShrink: 1 },
     footer:        { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-    exportBtn:     { flexDirection: 'row', height: 50, borderRadius: 25, justifyContent: 'center', alignItems: 'center', gap: 10 },
-    exportText:    { fontSize: 15, fontWeight: '700', color: '#fff' },
+    exportBtn:     {
+      flexDirection: 'row',
+      height: 50,
+      borderRadius: tokens.layout.buttonRadius,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: 8,
+      ...tokens.shadows.claySubtle,
+    },
+    exportText:    { fontSize: 14, fontWeight: '800', color: palette.text },
     // payment sheet
     sheetHeader:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, marginBottom: 4 },
     sheetTitle:    { fontSize: 20, fontWeight: '800' },
     sheetSub:      { fontSize: 13, marginTop: 3 },
     sheetLabel:    { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 20, marginBottom: 8, marginTop: 16 },
-    sheetAmtRow:   { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
+    sheetAmtRow:   { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, borderWidth: tokens.border.width, borderColor: highlightRim, borderRadius: tokens.radius.card, backgroundColor: palette.inputBg, paddingHorizontal: 16, paddingVertical: 12, gap: 8, ...tokens.shadows.inset },
     sheetCurrency: { fontSize: 22, fontWeight: '700' },
     sheetAmtInput: { flex: 1, fontSize: 32, fontWeight: '900', paddingVertical: 0 },
-    quickFillRow:  { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginTop: 10 },
-    quickFillBtn:  { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1 },
-    quickFillText: { fontSize: 13, fontWeight: '700' },
-    quickFillAmt:  { fontSize: 11, marginTop: 2 },
+    quickFillRow:  { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginTop: 12 },
+    quickFillBtn:  { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: tokens.radius.squircle, borderWidth: tokens.border.width, borderColor: highlightRim, backgroundColor: palette.surface, ...tokens.shadows.claySubtle },
+    quickFillText: { fontSize: 13, fontWeight: '800' },
+    quickFillAmt:  { fontSize: 11, marginTop: 2, fontWeight: '600' },
     methodGrid:    { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20 },
-    methodChip:    { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1 },
-    methodText:    { fontSize: 13, fontWeight: '600' },
-    sheetNoteBox:  { marginHorizontal: 20, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+    methodChip:    { paddingHorizontal: 16, paddingVertical: 9, borderRadius: tokens.radius.full, borderWidth: tokens.border.width, ...tokens.shadows.claySubtle },
+    methodChipActive: {
+      backgroundColor: palette.primary,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      ...tokens.shadows.clayButtonPrimary,
+    },
+    methodChipInactive: {
+      backgroundColor: palette.surface,
+      borderColor: highlightRim,
+    },
+    methodText:    { fontSize: 13, fontWeight: '700' },
+    sheetNoteBox:  { marginHorizontal: 20, borderWidth: tokens.border.width, borderColor: highlightRim, borderRadius: tokens.radius.card, backgroundColor: palette.inputBg, paddingHorizontal: 14, paddingVertical: 12, ...tokens.shadows.inset },
     sheetNoteInput:{ fontSize: 15, paddingVertical: 0 },
-    sheetSaveBtn:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginHorizontal: 20, marginTop: 20, marginBottom: 32, height: 54, borderRadius: 27 },
-    sheetSaveTxt:  { fontSize: 16, fontWeight: '700', color: '#fff' },
-    attachmentCard:   { borderRadius: 16, borderWidth: 1, padding: 14, marginTop: 14, overflow: 'hidden' },
+    sheetSaveBtn:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginHorizontal: 20, marginTop: 22, marginBottom: 32, height: 52, borderRadius: tokens.radius.button, borderWidth: tokens.border.width, borderColor: 'rgba(255, 255, 255, 0.5)', backgroundColor: palette.primary, ...tokens.shadows.clayButtonPrimary },
+    sheetSaveTxt:  { fontSize: 16, fontWeight: '800', color: '#fff' },
+    attachmentCard:   { borderRadius: tokens.layout.cardRadius, borderWidth: 1, padding: 14, marginTop: 14, overflow: 'hidden' },
     attachmentHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
     attachmentTitle:  { fontSize: 13, fontWeight: '700' },
     attachmentImage:  { width: '100%', height: 260, borderRadius: 8 },

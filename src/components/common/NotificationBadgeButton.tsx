@@ -21,7 +21,11 @@ export function NotificationBadgeButton({
       accessibilityRole="button"
       accessibilityLabel={visible ? `${count} notifications` : 'Notifications'}
       onPress={onPress}
-      style={[styles.trigger, style]}
+      style={({ pressed }) => [
+        styles.trigger,
+        style,
+        pressed && { opacity: 0.9, transform: [{ scale: 0.94 }] },
+      ]}
     >
       {children}
       {visible && (
@@ -43,19 +47,25 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -6,
-    right: -8,
+    top: -5,
+    right: -7,
+    zIndex: 10,
   },
   badgeDot: {
-    minWidth: 19,
-    height: 19,
+    minWidth: 20,
+    height: 20,
     borderRadius: 10,
     paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#111827',
+    backgroundColor: '#F97316',
     borderWidth: 2,
     borderColor: '#FFFFFF',
+    shadowColor: '#F97316',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    elevation: 4,
   },
   badgeText: {
     color: '#FFFFFF',

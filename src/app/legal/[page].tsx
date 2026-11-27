@@ -1,16 +1,16 @@
+import { ScreenContainer, ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { legalPages, type LegalPageId } from '@/constants/legal';
 import { useTheme } from '@/contexts/theme';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 const isLegalPageId = (value: string): value is LegalPageId => value in legalPages;
 
 export default function LegalPageScreen() {
   const { page } = useLocalSearchParams<{ page?: string }>();
   const { palette } = useTheme();
-  const insets = useSafeAreaInsets();
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
   const styles = useMemo(() => createStyles(palette), [palette]);
 
@@ -18,13 +18,11 @@ export default function LegalPageScreen() {
   const content = legalPages[pageId];
 
   return (
-    <>
-      <Stack.Screen options={{ title: content.title }} />
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
-        showsVerticalScrollIndicator={false}
-      >
+    <ScreenContainer
+      scrollable
+      header={<ScreenHeader title={content.title} />}
+    >
+      <View style={styles.content}>
         <Text style={styles.title}>{content.title}</Text>
         <Text style={styles.subtitle}>{content.subtitle}</Text>
         <Text style={styles.updated}>Last updated: {content.updatedAt}</Text>
@@ -42,60 +40,54 @@ export default function LegalPageScreen() {
             ))}
           </View>
         ))}
-      </ScrollView>
-    </>
+      </View>
+    </ScreenContainer>
   );
 }
 
 const createStyles = (palette: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: palette.surface,
-  },
   content: {
-    paddingHorizontal: 22,
-    paddingTop: 22,
+    paddingTop: tokens.spacing.md,
   },
   title: {
     color: palette.text,
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: tokens.typography.titleLarge.fontSize,
+    fontWeight: tokens.typography.titleLarge.fontWeight,
     letterSpacing: 0,
   },
   subtitle: {
     color: palette.muted,
-    fontSize: 14,
+    fontSize: tokens.typography.body.fontSize,
     fontWeight: '600',
     lineHeight: 20,
     marginTop: 6,
   },
   updated: {
     color: palette.primary,
-    fontSize: 12,
+    fontSize: tokens.typography.caption.fontSize,
     fontWeight: '800',
     marginTop: 12,
   },
   divider: {
-    backgroundColor: palette.line,
+    backgroundColor: palette.border,
     height: StyleSheet.hairlineWidth,
-    marginBottom: 22,
-    marginTop: 20,
+    marginBottom: tokens.spacing.xl,
+    marginTop: tokens.spacing.lg,
   },
   section: {
-    marginBottom: 22,
+    marginBottom: tokens.spacing.xl,
   },
   sectionTitle: {
     color: palette.text,
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: 0,
+    fontSize: tokens.typography.titleMedium.fontSize,
+    fontWeight: tokens.typography.titleMedium.fontWeight,
     marginBottom: 8,
   },
   body: {
     color: palette.muted,
-    fontSize: 14,
+    fontSize: tokens.typography.body.fontSize,
     fontWeight: '500',
-    lineHeight: 21,
+    lineHeight: 22,
     marginBottom: 10,
   },
 });

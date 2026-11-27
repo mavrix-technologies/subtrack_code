@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { SplitExpenseEditor, type SplitParticipantDraft } from '@/components/expense/SplitExpenseEditor';
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency } from '@/contexts/currency';
@@ -258,7 +260,28 @@ export default function EditExpenseScreen() {
     <>
       <Stack.Screen options={{ contentStyle: { backgroundColor: palette.background } }} />
       <View style={[styles.root, { backgroundColor: palette.background }]}>
-      <ScrollView
+        <View style={{ paddingTop: insets.top, backgroundColor: palette.background, zIndex: 10 }}>
+          <ScreenHeader
+            title="Edit Expense"
+            rightAction={
+              <Pressable
+                onPress={handleSave}
+                disabled={submitting}
+                style={({ pressed }) => [
+                  styles.saveBtn,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                {submitting ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveBtnText}>Save</Text>
+                )}
+              </Pressable>
+            }
+          />
+        </View>
+        <ScrollView
         style={[styles.scroll, { backgroundColor: palette.background }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -402,20 +425,60 @@ function createStyles(palette: any) {
   return StyleSheet.create({
     root: { flex: 1 },
     scroll: { flex: 1 },
-    groupLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, color: palette.muted, marginHorizontal: 16, marginBottom: 6, marginTop: 18 },
-    fieldCard: { marginHorizontal: 16, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 16 },
-    fieldCardInput: { fontSize: 17, fontWeight: '500', paddingVertical: 0 },
+    saveBtn: {
+      paddingHorizontal: 16,
+      paddingVertical: 7,
+      borderRadius: tokens.radius.full,
+      backgroundColor: palette.primary,
+      borderWidth: tokens.border.width,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      ...tokens.shadows.clayButtonPrimary,
+    },
+    saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
+    groupLabel: {
+      fontSize: 12,
+      fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+      color: palette.muted,
+      marginHorizontal: tokens.layout.screenPadding,
+      marginBottom: 8,
+      marginTop: 20,
+    },
+    fieldCard: {
+      marginHorizontal: tokens.layout.screenPadding,
+      borderRadius: tokens.radius.input,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+      ...tokens.shadows.neoSubtle,
+    },
+    fieldCardInput: { fontSize: 16, fontWeight: '600', paddingVertical: 0 },
     fieldCardMultiline: { minHeight: 72, textAlignVertical: 'top' },
-    fieldCardCount: { fontSize: 12, textAlign: 'right', marginTop: 6 },
+    fieldCardCount: { fontSize: 12, fontWeight: '600', textAlign: 'right', marginTop: 6 },
     fieldCardRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
-    fieldCardRowVal: { fontSize: 16, fontWeight: '600' },
-    fieldCardRowSub: { fontSize: 12, marginTop: 2 },
+    fieldCardRowVal: { fontSize: 15, fontWeight: '700' },
+    fieldCardRowSub: { fontSize: 12, fontWeight: '500', marginTop: 2 },
     amountRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    amountCurrency: { fontSize: 18, fontWeight: '800' },
-    amountInput: { flex: 1, minWidth: 0, fontSize: 22, fontWeight: '900', paddingVertical: 0 },
-    catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
-    catCell: { width: '22%', flexGrow: 1, minHeight: 86, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, position: 'relative' },
-    catCellLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center' },
-    catCellDot: { position: 'absolute', top: 7, right: 7, width: 7, height: 7, borderRadius: 4 },
+    amountCurrency: { fontSize: 20, fontWeight: '900', color: palette.text },
+    amountInput: { flex: 1, minWidth: 0, fontSize: 24, fontWeight: '900', paddingVertical: 0, color: palette.text },
+    catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: tokens.layout.screenPadding },
+    catCell: {
+      width: '22%',
+      flexGrow: 1,
+      minHeight: 86,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingHorizontal: 4,
+      paddingVertical: 12,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      position: 'relative',
+      ...tokens.shadows.neoSubtle,
+    },
+    catCellLabel: { fontSize: 12, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
+    catCellDot: { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4 },
   });
 }

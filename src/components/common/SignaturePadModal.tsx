@@ -312,7 +312,7 @@ export default function SignaturePadModal({
                 <Image
                   source={{ uri: uploadedImage }}
                   style={StyleSheet.absoluteFill}
-                  resizeMode="contain"
+                  contentFit="contain"
                 />
               )
             ) : (
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   hint: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,

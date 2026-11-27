@@ -17,8 +17,7 @@ import {
   View,
 } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
-// react-doctor-disable-next-line react-doctor/rn-no-legacy-expo-packages
-import { Audio } from 'expo-av';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 
@@ -42,7 +41,7 @@ export function AlarmOverlay() {
   const [alarm,    setAlarm]    = useState<AlarmInfo | null>(null);
   const [clock,    setClock]    = useState(() => getTime());
   const [snoozed,  setSnoozed]  = useState(false);
-  const soundRef   = useRef<InstanceType<typeof Audio.Sound> | null>(null);
+  const soundRef   = useRef<AudioPlayer | null>(null);
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
   const ringAnim   = useMemo(() => new Animated.Value(0), []);   // icon ring glow
   // react-doctor-disable-next-line react-doctor/react-compiler-no-manual-memoization
@@ -54,19 +53,20 @@ export function AlarmOverlay() {
 
   const startSound = async () => {
     try {
-      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
-      const { sound } = await Audio.Sound.createAsync(
-        require('../../assets/alarm_preview.wav'),
-        { shouldPlay: true, isLooping: true }
-      );
-      soundRef.current = sound;
+      await setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      const player = createAudioPlayer(require('../../assets/alarm_preview.wav'));
+      player.loop = true;
+      player.play();
+      soundRef.current = player;
     } catch {}
   };
 
   const stopSound = async () => {
     if (soundRef.current) {
-      await soundRef.current.stopAsync().catch(() => {});
-      await soundRef.current.unloadAsync().catch(() => {});
+      try {
+        soundRef.current.pause();
+        soundRef.current.remove();
+      } catch {}
       soundRef.current = null;
     }
   };

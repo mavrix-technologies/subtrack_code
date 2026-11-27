@@ -12,6 +12,8 @@ import { BrandIcon } from '@/components/BrandIcon';
 import { POPULAR_APPS } from '@/constants/brands';
 import { useCurrency } from '@/contexts/currency';
 import * as Haptics from 'expo-haptics';
+import { AppButton, ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 
 // ── Ordinal Suffix Helper ──
 function getOrdinalSuffix(day: number) {
@@ -191,6 +193,37 @@ export default function SubscriptionDetailScreen() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
+
+      {/* Official Sticky Screen Header */}
+      <View
+        style={{
+          paddingTop: insets.top,
+          backgroundColor: palette.background,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: palette.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+          zIndex: 10,
+        }}
+      >
+        <ScreenHeader
+          title="Subscription Detail"
+          rightAction={
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push(`/edit/${sub.id}`);
+              }}
+              style={({ pressed }) => [
+                styles.editActionBtn,
+                pressed && { opacity: 0.92, transform: [{ scale: 0.95 }] },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Edit subscription"
+            >
+              <Icon source="pencil" size={18} color={palette.text} />
+            </Pressable>
+          }
+        />
+      </View>
       
       <ScrollView 
         style={styles.container}
@@ -199,36 +232,14 @@ export default function SubscriptionDetailScreen() {
         bounces={false}
       >
         {/* Unified Top Hero Block (matching mockup) */}
-        <View style={[styles.topBlock, { backgroundColor: topBgColor, paddingTop: Math.max(insets.top, 12) }]}>
-          {/* Header Row */}
-          <View style={styles.header}>
-            <IconButton 
-              icon="chevron-left" 
-              iconColor={palette.text} 
-              size={24}
-              onPress={() => router.back()}
-              style={styles.backBtn}
-            />
-            <Text style={[styles.headerTitle, { color: palette.text }]}>Subscription Detail</Text>
-            <IconButton 
-              icon="pencil" 
-              iconColor={palette.text} 
-              size={20}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                router.push(`/edit/${sub.id}`);
-              }}
-              style={styles.editBtn}
-            />
-          </View>
-
+        <View style={[styles.topBlock, { backgroundColor: topBgColor, paddingTop: 16 }]}>
           {/* Branding Content */}
           <View style={styles.brandingSection}>
             <View style={styles.logoContainer}>
               {appDef ? (
                 <BrandIcon path={appDef.icon.path} size={36} color={brandColor} />
               ) : sub.icon?.startsWith('http') ? (
-                <Image source={{ uri: sub.icon }} style={{ width: 52, height: 52, borderRadius: 26, resizeMode: 'cover' }} />
+                <Image source={{ uri: sub.icon }} style={{ width: 52, height: 52, borderRadius: 26 }} contentFit="cover" />
               ) : (
                 <Text style={[styles.logoLetter, { color: brandColor }]}>{sub.name.charAt(0).toUpperCase()}</Text>
               )}
@@ -364,7 +375,7 @@ export default function SubscriptionDetailScreen() {
           <View style={styles.insightRow}>
             <Icon source="lightbulb-on-outline" size={20} color={palette.muted} />
             <Text variant="bodyMedium" style={[styles.insightText, { color: palette.muted }]}>
-              You've spent {formatAmount(sub.price * (sub.billingCycle === 'monthly' ? 5 : 1))} over 5 billing cycles on this vendor.
+              You&apos;ve spent {formatAmount(sub.price * (sub.billingCycle === 'monthly' ? 5 : 1))} over 5 billing cycles on this vendor.
             </Text>
           </View>
 
@@ -374,8 +385,15 @@ export default function SubscriptionDetailScreen() {
               <Text variant="titleMedium" style={[styles.sectionTitle, { color: palette.text }]}>
                 Recent Transactions ({recentTransactions.length})
               </Text>
-              <Pressable hitSlop={8}>
+              <Pressable
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.seeAllPill,
+                  pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] },
+                ]}
+              >
                 <Text style={[styles.seeAllLink, { color: brandColor }]}>See All</Text>
+                <Icon source="chevron-right" size={14} color={brandColor} />
               </Pressable>
             </View>
             
@@ -416,7 +434,7 @@ export default function SubscriptionDetailScreen() {
             {/* Smart Reminders Row */}
             <View style={[styles.listItem, (showReminderInfo || remindersEnabled) && { borderBottomWidth: 0 }]}>
               <View style={styles.listLeft}>
-                <View style={[styles.listIconBox, { backgroundColor: 'rgba(245, 158, 11, 0.1)' }]}>
+                <View style={styles.listIconBox}>
                   <Icon source="bell-ring-outline" size={20} color="#F59E0B" />
                 </View>
                 <Text variant="bodyMedium" style={[styles.listLabel, { color: palette.text }]} numberOfLines={1}>
@@ -513,7 +531,7 @@ export default function SubscriptionDetailScreen() {
             {/* Payment Method */}
             <View style={styles.listItem}>
               <View style={styles.listLeft}>
-                <View style={[styles.listIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.1)' }]}>
+                <View style={styles.listIconBox}>
                   <Icon source="credit-card-outline" size={20} color="#10B981" />
                 </View>
                 <Text variant="bodyMedium" style={[styles.listLabel, { color: palette.text }]} numberOfLines={1}>
@@ -536,7 +554,7 @@ export default function SubscriptionDetailScreen() {
             {/* Subscription ID */}
             <View style={[styles.listItem, { borderBottomWidth: 0 }]}>
               <View style={styles.listLeft}>
-                <View style={[styles.listIconBox, { backgroundColor: palette.background, borderWidth: 1, borderColor: palette.line }]}>
+                <View style={styles.listIconBox}>
                   <Icon source="fingerprint" size={20} color={palette.muted} />
                 </View>
                 <Text variant="bodyMedium" style={[styles.listLabel, { color: palette.text }]} numberOfLines={1}>
@@ -549,32 +567,26 @@ export default function SubscriptionDetailScreen() {
             </View>
           </View>
 
-          {/* Quick Actions (Pause/Delete) styled as native Material outlined buttons */}
+          {/* Quick Actions (Pause/Delete) styled as tactile Claymorphism buttons */}
           <View style={styles.quickActions}>
-            <Button
-              mode="outlined"
-              icon={isPaused ? "play" : "pause"}
+            <AppButton
+              label={isPaused ? 'Resume' : 'Pause'}
+              icon={isPaused ? 'play' : 'pause'}
+              variant="secondary"
               onPress={togglePause}
-              textColor={palette.text}
-              style={{ borderColor: palette.line, borderRadius: 12, flex: 1 }}
-              labelStyle={{ fontWeight: '700', fontSize: 13 }}
-            >
-              {isPaused ? 'Resume' : 'Pause'}
-            </Button>
-            <Button
-              mode="outlined"
+              style={{ flex: 1 }}
+            />
+            <AppButton
+              label="Delete"
               icon="trash-can-outline"
+              variant="danger"
               onPress={() => {
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
                 removeSubscription(sub.id);
                 router.back();
               }}
-              textColor="#EF4444"
-              style={{ borderColor: '#EF4444' + '40', borderRadius: 12, flex: 1 }}
-              labelStyle={{ fontWeight: '700', fontSize: 13 }}
-            >
-              Delete
-            </Button>
+              style={{ flex: 1 }}
+            />
           </View>
 
         </View>
@@ -583,77 +595,76 @@ export default function SubscriptionDetailScreen() {
   );
 }
 
-const createStyles = (palette: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: palette.background,
-  },
-  topBlock: {
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    paddingBottom: 24,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: palette.line,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    height: 48,
-  },
-  backBtn: {
-    margin: 0,
-  },
-  headerTitle: {
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  editBtn: {
-    margin: 0,
-  },
-  brandingSection: {
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  logoContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.05)',
-    marginBottom: 10,
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
-  },
+const createStyles = (palette: any) => {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: palette.background,
+    },
+    topBlock: {
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
+      paddingBottom: 24,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: palette.line,
+    },
+    editActionBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      justifyContent: 'center',
+      alignItems: 'center',
+      ...tokens.shadows.claySubtle,
+    },
+    brandingSection: {
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    logoContainer: {
+      width: 76,
+      height: 76,
+      borderRadius: tokens.radius.squircle,
+      backgroundColor: palette.surface,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      marginBottom: 12,
+      ...tokens.shadows.clayCard,
+    },
   logoLetter: {
     fontSize: 32,
-    fontWeight: 'bold',
+    fontWeight: '900',
   },
   statusText: {
-    fontWeight: '700',
+    fontWeight: '800',
     marginBottom: 4,
     fontSize: 12,
   },
   serviceName: {
-    fontWeight: '800',
+    fontWeight: '900',
     textAlign: 'center',
     marginBottom: 4,
   },
   renewalDayText: {
-    fontWeight: '500',
+    fontWeight: '600',
     marginBottom: 12,
   },
   categoryChip: {
-    borderRadius: 16,
-    height: 28,
+    borderRadius: tokens.radius.full,
+    height: 30,
+    borderWidth: tokens.border.width,
+    borderColor: palette.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   contentCard: {
-    padding: 20,
+    padding: tokens.layout.screenPadding,
   },
   nextPaymentSection: {
     alignItems: 'center',
@@ -749,9 +760,21 @@ const createStyles = (palette: any) => StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
   },
+  seeAllPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: tokens.radius.full,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.claySubtle,
+  },
   seeAllLink: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
   },
   txRow: {
     flexDirection: 'row',
@@ -802,10 +825,11 @@ const createStyles = (palette: any) => StyleSheet.create({
     marginBottom: 12,
   },
   detailsList: {
-    borderRadius: 16,
+    borderRadius: tokens.radius.card,
     overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.claySubtle,
   },
   listItem: {
     flexDirection: 'row',
@@ -824,11 +848,15 @@ const createStyles = (palette: any) => StyleSheet.create({
     minWidth: 0,
   },
   listIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: tokens.radius.squircle,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
     justifyContent: 'center',
     alignItems: 'center',
+    ...tokens.shadows.claySubtle,
   },
   listLabel: {
     flexShrink: 1,
@@ -871,3 +899,4 @@ const createStyles = (palette: any) => StyleSheet.create({
     position: 'absolute',
   },
 });
+};

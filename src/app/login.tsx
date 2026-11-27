@@ -1,5 +1,6 @@
+import { tokens } from '@/constants/design-tokens';
 import { useTheme } from '@/contexts/theme';
-import { signInWithApple } from '@/services/appleAuth';
+import { isAppleSignInAvailable, signInWithApple } from '@/services/appleAuth';
 import {
   continueAsGuest,
   sendPasswordReset,
@@ -8,7 +9,7 @@ import {
 } from '@/services/auth';
 import { signInWithGoogle } from '@/services/googleAuth';
 import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -52,6 +53,13 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [appleAuthSupported, setAppleAuthSupported] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      isAppleSignInAvailable().then(setAppleAuthSupported).catch(() => setAppleAuthSupported(false));
+    }
+  }, []);
 
   const clearError = () => setError(null);
 
@@ -164,8 +172,8 @@ export default function LoginScreen() {
           style={[
             styles.hero,
             {
-              backgroundColor: theme === 'dark' ? '#111827' : '#FFFFFF',
-              borderColor: theme === 'dark' ? '#273244' : palette.line,
+              backgroundColor: palette.pastelLavender,
+              borderColor: palette.border,
             },
           ]}
         >
@@ -173,16 +181,16 @@ export default function LoginScreen() {
             <RNImage
               source={require('../../assets/SubTrack_Assets/SubTrack_Android_Icon.png')}
               style={styles.logoImage}
-              resizeMode="contain"
+              contentFit="contain"
             />
           </View>
-          <Text style={[styles.heroKicker, { color: theme === 'dark' ? '#FDBA74' : '#EA580C' }]}>Subscription Manager</Text>
+          <Text style={[styles.heroKicker, { color: palette.primary }]}>Subscription Manager</Text>
           <Text style={[styles.heroTitle, { color: palette.text }]}>SubTrack</Text>
           <Text style={[styles.heroSub, { color: palette.muted }]}>Track renewals, spending, invoices, and reminders in one calm place.</Text>
 
           {/* Version badge */}
-          <View style={[styles.versionBadge, { backgroundColor: theme === 'dark' ? '#1F2937' : '#F9FAFB', borderColor: theme === 'dark' ? '#374151' : palette.line }]}>
-            <Text style={[styles.versionText, { color: theme === 'dark' ? '#FDBA74' : '#C2410C' }]}>v1.2.1</Text>
+          <View style={[styles.versionBadge, { backgroundColor: palette.surface, borderColor: palette.clayBorder }]}>
+            <Text style={[styles.versionText, { color: palette.text }]}>v1.2.1</Text>
           </View>
         </View>
 
@@ -218,7 +226,7 @@ export default function LoginScreen() {
 
           {/* Social buttons */}
           <View style={styles.socialRow}>
-            {Platform.OS === 'ios' && (
+            {Platform.OS === 'ios' && appleAuthSupported && (
               <Pressable
                 style={[styles.socialBtn, styles.appleBtn]}
                 onPress={handleApple}
@@ -239,12 +247,12 @@ export default function LoginScreen() {
           </View>
 
           <Pressable
-            style={[styles.guestBtn, { borderColor: `${palette.primary}55`, backgroundColor: `${palette.primary}12` }]}
+            style={[styles.guestBtn, { borderColor: palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)'), backgroundColor: palette.surface }]}
             onPress={handleGuest}
             disabled={loading}
           >
-            <Icon source="incognito" size={18} color={palette.primary} />
-            <Text style={[styles.guestBtnText, { color: palette.primary }]}>Continue as Guest</Text>
+            <Icon source="incognito" size={18} color={palette.text} />
+            <Text style={[styles.guestBtnText, { color: palette.text }]}>Continue as Guest</Text>
           </Pressable>
 
           {/* Divider */}
@@ -371,7 +379,10 @@ function friendlyError(code: string): string {
   }
 }
 
-const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.create({
+const createStyles = (palette: any, theme: 'light' | 'dark') => {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
+  return StyleSheet.create({
   root: { flex: 1 },
   scroll: {
     flexGrow: 1,
@@ -382,7 +393,7 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
   hero: {
     marginHorizontal: 16,
     marginTop: 16,
-    borderRadius: 12,
+    borderRadius: tokens.radius.card,
     paddingTop: 28,
     paddingBottom: 26,
     paddingHorizontal: 24,
@@ -390,20 +401,24 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
     overflow: 'hidden',
     minHeight: 236,
     justifyContent: 'center',
-    borderWidth: 1,
+    backgroundColor: palette.surface,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.clayCard,
   },
   logoRing: {
-    width: 86, height: 86, borderRadius: 12,
-    backgroundColor: '#0F172A',
+    width: 86, height: 86, borderRadius: tokens.radius.squircle,
+    backgroundColor: palette.surface,
     justifyContent: 'center', alignItems: 'center',
     marginBottom: 18,
-    borderWidth: 1,
-    borderColor: '#F97316',
+    borderWidth: 1.5,
+    borderColor: highlightRim,
+    ...tokens.shadows.clayCard,
   },
   logoImage: {
     width: 74,
     height: 74,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   heroKicker: {
     fontSize: 11,
@@ -424,9 +439,12 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
   },
   versionBadge: {
     position: 'absolute', top: 14, right: 14,
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 20,
+    paddingHorizontal: 12, paddingVertical: 5,
+    borderRadius: tokens.radius.full,
     borderWidth: 1,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.claySubtle,
   },
   versionText: { fontSize: 11, fontWeight: '800' },
 
@@ -435,43 +453,44 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
     marginHorizontal: 16,
     marginTop: 16,
     backgroundColor: palette.surface,
-    borderRadius: 28,
+    borderRadius: tokens.radius.card,
     padding: 22,
-    borderWidth: 1,
-    borderColor: palette.line,
-    ...(theme === 'dark' ? {} : {
-      boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
-    }),
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.clayCard,
   },
 
   // ── Toggle ────────────────────────────────────────────────────────────
   toggle: {
     flexDirection: 'row',
-    backgroundColor: palette.background,
-    borderRadius: 14,
+    backgroundColor: palette.inputBg,
+    borderRadius: tokens.radius.full,
     padding: 4,
     marginBottom: 20,
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    ...tokens.shadows.inset,
   },
   toggleBtn: {
-    flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center',
+    flex: 1, paddingVertical: 9, borderRadius: tokens.radius.full, alignItems: 'center',
   },
   toggleBtnActive: {
     backgroundColor: palette.surface,
-    boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+    borderWidth: 1,
+    borderColor: highlightRim,
+    ...tokens.shadows.claySubtle,
   },
-  toggleText: { fontSize: 14, fontWeight: '600', color: palette.muted },
-  toggleTextActive: { color: palette.text },
+  toggleText: { fontSize: 14, fontWeight: '700', color: palette.muted },
+  toggleTextActive: { color: palette.text, fontWeight: '800' },
 
   // ── Error ─────────────────────────────────────────────────────────────
   errorBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: `${palette.danger}12`,
-    borderWidth: 1, borderColor: `${palette.danger}25`,
-    borderRadius: 12, padding: 12, marginBottom: 16,
+    borderWidth: tokens.border.width, borderColor: `${palette.danger}40`,
+    borderRadius: tokens.radius.input, padding: 12, marginBottom: 16,
   },
-  errorText: { flex: 1, fontSize: 13, color: palette.danger, fontWeight: '500' },
+  errorText: { flex: 1, fontSize: 13, color: palette.danger, fontWeight: '700' },
 
   // ── Social ────────────────────────────────────────────────────────────
   socialRow: {
@@ -480,24 +499,29 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
   socialBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'center', gap: 8,
-    paddingVertical: 13, borderRadius: 14,
+    paddingVertical: 13, borderRadius: tokens.radius.button,
+    borderWidth: tokens.border.width, borderColor: highlightRim,
+    backgroundColor: palette.surface,
+    ...tokens.shadows.claySubtle,
   },
   appleBtn: { backgroundColor: '#000' },
-  appleBtnText: { fontSize: 15, fontWeight: '600', color: '#fff' },
+  appleBtnText: { fontSize: 15, fontWeight: '700', color: '#fff' },
   googleBtn: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
+    backgroundColor: palette.surface,
   },
-  googleBtnText: { fontSize: 15, fontWeight: '600' },
+  googleBtnText: { fontSize: 15, fontWeight: '700' },
   guestBtn: {
     minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: tokens.radius.button,
+    borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.surface,
     marginBottom: 2,
+    ...tokens.shadows.claySubtle,
   },
   guestBtnText: { fontSize: 15, fontWeight: '800' },
 
@@ -505,8 +529,8 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
   divider: {
     flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 18,
   },
-  dividerLine: { flex: 1, height: 1 },
-  dividerText: { fontSize: 12, fontWeight: '500' },
+  dividerLine: { flex: 1, height: 1, backgroundColor: palette.line },
+  dividerText: { fontSize: 12, fontWeight: '600' },
 
   // ── Fields ────────────────────────────────────────────────────────────
   field: { marginBottom: 14 },
@@ -518,27 +542,34 @@ const createStyles = (palette: any, theme: 'light' | 'dark') => StyleSheet.creat
   },
   forgotText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     marginBottom: 7,
   },
   inputRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderRadius: 14, borderWidth: 1.5,
+    borderRadius: tokens.radius.input, borderWidth: tokens.border.width,
+    borderColor: highlightRim,
+    backgroundColor: palette.inputBg,
     paddingHorizontal: 14, paddingVertical: 13,
+    ...tokens.shadows.inset,
   },
-  input: { flex: 1, fontSize: 15, padding: 0 },
+  input: { flex: 1, fontSize: 15, padding: 0, fontWeight: '500', color: palette.text },
 
   // ── Buttons ───────────────────────────────────────────────────────────
   primaryBtn: {
     backgroundColor: palette.primary,
-    borderRadius: 16, paddingVertical: 15,
+    borderRadius: tokens.radius.button,
+    borderWidth: 0,
+    paddingVertical: 15,
     alignItems: 'center', marginTop: 4,
+    ...tokens.shadows.clayButtonPrimary,
   },
   btnDisabled: { opacity: 0.6 },
   primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 
   // ── Switch ────────────────────────────────────────────────────────────
   switchRow: { alignItems: 'center', marginTop: 18 },
-  switchText: { fontSize: 14 },
-  switchLink: { fontWeight: '700' },
+  switchText: { fontSize: 14, fontWeight: '600' },
+  switchLink: { fontWeight: '800' },
 });
+};

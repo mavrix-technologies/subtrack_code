@@ -1,3 +1,5 @@
+import { EmptyState, ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { useTheme } from '@/contexts/theme';
 import { useSplitFriendStore } from '@/store/useSplitFriendStore';
 import { router } from 'expo-router';
@@ -15,18 +17,24 @@ export default function SplitFriendsListScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={[styles.header, { borderBottomColor: palette.line }]}>
-        <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
-          <Icon source="arrow-left" size={24} color={palette.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: palette.text }]}>Split friends</Text>
-        <Pressable
-          onPress={() => router.push('/friend/create')}
-          style={[styles.addBtn, { backgroundColor: palette.primary }]}
-        >
-          <Icon source="plus" size={22} color="#fff" />
-        </Pressable>
-      </View>
+      <ScreenHeader
+        title="Split friends"
+        rightAction={
+          <Pressable
+            onPress={() => router.push('/friend/create')}
+            style={({ pressed }) => [
+              styles.addBtn,
+              { backgroundColor: palette.primary },
+              pressed && { opacity: 0.92, transform: [{ scale: 0.94 }] },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Add friend"
+          >
+            <Icon source="plus" size={20} color="#FFFFFF" />
+          </Pressable>
+        }
+      />
 
       <Text style={[styles.hint, { color: palette.muted }]}>
         Create a profile once, then add them to any split. Open a friend to see shared expense history and totals.
@@ -37,25 +45,25 @@ export default function SplitFriendsListScreen() {
           <ActivityIndicator color={palette.primary} />
         </View>
       ) : friends.length === 0 ? (
-        <View style={styles.empty}>
-          <Icon source="account-group-outline" size={48} color={palette.muted} />
-          <Text style={[styles.emptyTitle, { color: palette.text }]}>No saved friends yet</Text>
-          <Text style={[styles.emptySub, { color: palette.muted }]}>
-            Add people from a split expense, or tap + to create a profile.
-          </Text>
-          <Pressable style={[styles.cta, { backgroundColor: palette.primary }]} onPress={() => router.push('/friend/create')}>
-            <Text style={styles.ctaTxt}>Create profile</Text>
-          </Pressable>
-        </View>
+        <EmptyState
+          icon="account-group-outline"
+          title="No saved friends yet"
+          description="Add people from a split expense, or create a profile to easily split future bills."
+          actionText="Create profile"
+          onAction={() => router.push('/friend/create')}
+        />
       ) : (
         <FlatList
           data={friends}
           keyExtractor={(item) => item.id}
-          contentInset={{ bottom: insets.bottom + 24 }}
-          scrollIndicatorInsets={{ bottom: insets.bottom + 24 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
           renderItem={({ item }) => (
             <Pressable
-              style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.line }]}
+              style={({ pressed }) => [
+                styles.row,
+                { backgroundColor: palette.surface, borderColor: palette.border },
+                pressed && styles.pressed,
+              ]}
               onPress={() => router.push(`/friend/${item.id}`)}
             >
               <View style={[styles.avatar, { backgroundColor: item.color || palette.primary }]}>
@@ -71,7 +79,7 @@ export default function SplitFriendsListScreen() {
                   </Text>
                 ) : null}
               </View>
-              <Icon source="chevron-right" size={22} color={palette.muted} />
+              <Icon source="chevron-right" size={20} color={palette.muted} />
             </Pressable>
           )}
         />
@@ -83,36 +91,52 @@ export default function SplitFriendsListScreen() {
 function createStyles(palette: any) {
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: palette.background },
-    header: {
-      flexDirection: 'row',
+    addBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
       alignItems: 'center',
-      paddingHorizontal: 8,
-      paddingVertical: 10,
-      borderBottomWidth: StyleSheet.hairlineWidth,
+      justifyContent: 'center',
+      marginRight: 4,
+      ...tokens.shadows.clayButtonPrimary,
     },
-    iconBtn: { padding: 8 },
-    headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', textAlign: 'center', marginRight: 40 },
-    addBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
-    hint: { fontSize: 13, lineHeight: 18, marginHorizontal: 16, marginTop: 12, marginBottom: 8 },
+    hint: {
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: '600',
+      marginHorizontal: tokens.layout.screenPadding,
+      marginTop: 8,
+      marginBottom: 12,
+    },
     centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    empty: { flex: 1, paddingHorizontal: 32, alignItems: 'center', justifyContent: 'center', gap: 8 },
-    emptyTitle: { fontSize: 18, fontWeight: '700', marginTop: 12 },
-    emptySub: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
-    cta: { marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
-    ctaTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginHorizontal: 16,
+      marginHorizontal: tokens.layout.screenPadding,
       marginTop: 10,
-      padding: 14,
-      borderRadius: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      padding: tokens.spacing.md,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
       gap: 12,
+      ...tokens.shadows.neoSubtle,
     },
-    avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    pressed: {
+      opacity: 0.85,
+      transform: [{ scale: 0.985 }],
+    },
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     avatarTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
     name: { fontSize: 16, fontWeight: '700' },
-    email: { fontSize: 13, marginTop: 2 },
+    email: { fontSize: 13, fontWeight: '500', marginTop: 2 },
   });
 }

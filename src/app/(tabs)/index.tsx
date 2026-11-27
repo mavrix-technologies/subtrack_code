@@ -19,6 +19,7 @@ import { formatDisplayDate, getRelativeRenewalLabel } from '@/utils/dates';
 import { buildNotificationItems, getUnreadNotificationCount } from '@/utils/notificationCenter';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
@@ -34,6 +35,7 @@ import {
 } from 'react-native';
 import { Icon } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tokens } from '@/constants/design-tokens';
 
 function MaterialGlyph({
   color,
@@ -286,7 +288,7 @@ export default function DashboardScreen() {
   ].filter((item): item is HomeActivityItem => Boolean(item)).slice(0, 10);
   return (
     <View style={layout.screen}>
-      <StatusBar style="light" backgroundColor={palette.primary} translucent={false} />
+      <StatusBar style="light" />
       <View pointerEvents="none" style={[layout.topStretchBackdrop, { height: insets.top + 280 }]} />
       <ScrollView
         style={layout.scroller}
@@ -357,24 +359,24 @@ export default function DashboardScreen() {
 
         <View style={layout.content}>
           <View style={styles.summaryGrid}>
-            {summaryCards.map((card, index) => (
+            {summaryCards.map((card) => (
               <View
                 key={card.label}
                 style={styles.summaryCardShell}
               >
                 <Pressable
-                  style={[
+                  style={({ pressed }) => [
                     layout.summaryCard,
-                    index === 0 && layout.summaryCardGreen,
-                    index === 1 && layout.summaryCardBlue,
-                    index === 2 && layout.summaryCardWarm,
-                    index === 3 && layout.summaryCardAqua,
+                    pressed && styles.cardPressed,
                   ]}
-                  onPress={card.onPress}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    card.onPress();
+                  }}
                 >
                   <View style={styles.summaryTopRow}>
                     <View style={layout.summaryIconBox}>
-                      <MaterialGlyph name={card.icon} size={22} color={palette.primary} />
+                      <MaterialGlyph name={card.icon} size={20} color={palette.isDark ? '#FFFFFF' : '#FF5C00'} />
                     </View>
                     <Text style={layout.summaryLabel} numberOfLines={1}>{card.label}</Text>
                   </View>
@@ -393,6 +395,8 @@ export default function DashboardScreen() {
             ))}
           </View>
 
+
+
           <HomeRemoteBanner />
 
           <HomeNativeAd />
@@ -403,7 +407,13 @@ export default function DashboardScreen() {
                 <Text style={layout.sectionTitle}>Activity</Text>
                 <Text style={layout.activitySectionMeta} numberOfLines={1}>Everything active in one place</Text>
               </View>
-              <Pressable style={layout.viewAll} onPress={() => router.push('/notifications')}>
+              <Pressable
+                style={({ pressed }) => [layout.viewAll, pressed && styles.btnPressed]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push('/notifications');
+                }}
+              >
                 <Text style={layout.viewAllText}>View all</Text>
               </Pressable>
             </View>
@@ -415,7 +425,13 @@ export default function DashboardScreen() {
                   <Text style={layout.loadingRowText}>Loading workspace</Text>
                 </View>
               ) : activityItems.length === 0 ? (
-                <Pressable style={layout.activityEmpty} onPress={() => router.push('/add')}>
+                <Pressable
+                  style={({ pressed }) => [layout.activityEmpty, pressed && styles.btnPressed]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    router.push('/add');
+                  }}
+                >
                   <Icon source="plus-circle-outline" size={20} color={palette.primary} />
                   <Text style={layout.emptyOutlineText}>Nothing active. Add a subscription or expense.</Text>
                 </Pressable>
@@ -424,7 +440,16 @@ export default function DashboardScreen() {
                   <View
                     key={item.id}
                   >
-                    <Pressable style={layout.activityCard} onPress={() => router.push(item.route as never)}>
+                    <Pressable
+                      style={({ pressed }) => [
+                        layout.activityCard,
+                        pressed && styles.cardPressed,
+                      ]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        router.push(item.route as never);
+                      }}
+                    >
                       <View style={layout.activityRowIcon}>
                         {item.brandIconPath ? (
                           <BrandIcon path={item.brandIconPath} size={22} color={item.brandColor || palette.text} />
@@ -518,7 +543,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    marginTop: -70,
+    marginTop: -56,
     marginBottom: 20,
   },
   summaryCardShell: {
@@ -529,6 +554,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     minWidth: 0,
+  },
+  cardPressed: {
+    transform: [{ translateX: 2 }, { translateY: 2 }],
+  },
+  btnPressed: {
+    transform: [{ translateX: 1.5 }, { translateY: 1.5 }],
   },
   upcomingScroll: {
     gap: 10,
@@ -680,8 +711,9 @@ function createLayout(palette: any, isCompact: boolean) {
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: '#FFFFFF',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: 'rgba(255,255,255,0.32)',
+      borderWidth: 2,
+      borderColor: '#0A0A0A',
+      ...tokens.shadows.subtle,
     },
     scrollContent: {
       paddingTop: 0,
@@ -694,12 +726,13 @@ function createLayout(palette: any, isCompact: boolean) {
     orangeHero: {
       minHeight: 250,
       paddingHorizontal: isCompact ? 20 : 24,
-      paddingBottom: 86,
+      paddingBottom: 82,
       paddingTop: 20,
       backgroundColor: palette.primary,
       borderBottomLeftRadius: 32,
       borderBottomRightRadius: 32,
-      overflow: 'hidden',
+      borderBottomWidth: 3.5,
+      borderBottomColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
     },
     heroGreeting: {
       color: '#FFFFFF',
@@ -708,36 +741,40 @@ function createLayout(palette: any, isCompact: boolean) {
       letterSpacing: 0,
     },
     heroSubcopy: {
-      color: 'rgba(255,255,255,0.82)',
+      color: 'rgba(255,255,255,0.85)',
       fontSize: 12,
       fontWeight: '700',
       marginTop: 3,
     },
     heroIconButton: {
-      width: 38,
-      height: 38,
-      borderRadius: 19,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: '#FFFFFF',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: 'rgba(255,255,255,0.32)',
+      borderWidth: 2,
+      borderColor: '#0A0A0A',
+      ...tokens.shadows.subtle,
     },
     heroBalancePanel: {
       marginTop: 28,
       padding: 18,
       borderRadius: 22,
-      backgroundColor: 'rgba(255,255,255,0.14)',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: 'rgba(255,255,255,0.24)',
+      backgroundColor: palette.isDark ? '#161824' : '#FFFFFF',
+      borderWidth: 2.5,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
+      ...tokens.shadows.card,
     },
     heroLabel: {
-      color: 'rgba(255,255,255,0.8)',
+      color: palette.isDark ? '#94A3B8' : '#525866',
       fontSize: 12,
       fontWeight: '800',
+      letterSpacing: 0.5,
+      textTransform: 'uppercase',
     },
     heroPeriodLabel: {
-      color: '#FFFFFF',
+      color: palette.isDark ? '#94A3B8' : '#525866',
       fontSize: 12,
       fontWeight: '800',
       flexShrink: 1,
@@ -750,7 +787,9 @@ function createLayout(palette: any, isCompact: boolean) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: 'rgba(255,255,255,0.17)',
+      backgroundColor: palette.isDark ? 'rgba(255, 92, 0, 0.25)' : 'rgba(255,255,255,0.22)',
+      borderWidth: 1.5,
+      borderColor: palette.isDark ? '#FFFFFF' : 'rgba(255,255,255,0.6)',
     },
     heroChangeText: {
       color: '#FFFFFF',
@@ -758,7 +797,7 @@ function createLayout(palette: any, isCompact: boolean) {
       fontWeight: '800',
     },
     balanceAmount: {
-      color: '#FFFFFF',
+      color: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       fontSize: isCompact ? 34 : 42,
       fontWeight: '900',
       letterSpacing: 0,
@@ -768,44 +807,36 @@ function createLayout(palette: any, isCompact: boolean) {
     },
     summaryCard: {
       width: '100%',
-      minHeight: 112,
+      minHeight: 116,
       borderRadius: 18,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: 'rgba(31,41,55,0.07)',
-      backgroundColor: palette.surface,
+      borderWidth: 2.2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
+      backgroundColor: palette.isDark ? '#1A1000' : '#FFF5F0',
       padding: 14,
       justifyContent: 'space-between',
-      boxShadow: '0 10px 24px rgba(15,23,42,0.10)',
-    },
-    summaryCardGreen: {
-      backgroundColor: palette.surface,
-    },
-    summaryCardBlue: {
-      backgroundColor: palette.surface,
-    },
-    summaryCardWarm: {
-      backgroundColor: palette.surface,
-    },
-    summaryCardAqua: {
-      backgroundColor: palette.surface,
+      ...tokens.shadows.card,
     },
     summaryIconBox: {
-      width: 28,
-      height: 28,
+      width: 32,
+      height: 32,
+      borderRadius: 10,
+      borderWidth: 1.5,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: palette.isDark ? '#1E293B' : '#FFFFFF',
       flexShrink: 0,
     },
     summaryLabel: {
-      color: palette.muted,
-      fontSize: 11,
+      color: palette.isDark ? '#F1F5F9' : '#0A0A0A',
+      fontSize: 12,
       fontWeight: '800',
       flex: 1,
       minWidth: 0,
     },
     summaryValue: {
-      color: palette.text,
-      fontSize: isCompact ? 20 : 22,
+      color: palette.isDark ? '#FFFFFF' : '#0A0A0A',
+      fontSize: isCompact ? 22 : 24,
       fontWeight: '900',
       letterSpacing: 0,
       marginTop: 14,
@@ -815,7 +846,7 @@ function createLayout(palette: any, isCompact: boolean) {
     sectionTitle: {
       color: palette.text,
       fontSize: 18,
-      fontWeight: '800',
+      fontWeight: '900',
       flex: 1,
       minWidth: 0,
     },
@@ -835,39 +866,44 @@ function createLayout(palette: any, isCompact: boolean) {
     },
     activityCard: {
       minHeight: 72,
-      borderRadius: 20,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: visibleLine,
+      borderRadius: 18,
+      borderWidth: 2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       backgroundColor: palette.surface,
       padding: 14,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      boxShadow: '0 8px 20px rgba(15,23,42,0.06)',
+      ...tokens.shadows.card,
     },
     activityEmpty: {
       minHeight: 58,
-      borderRadius: 14,
-      backgroundColor: softFill,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
+      backgroundColor: palette.surface,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
       paddingHorizontal: 12,
+      ...tokens.shadows.subtle,
     },
     activityRowIcon: {
-      width: 34,
-      height: 34,
+      width: 38,
+      height: 38,
       borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: softFill,
+      backgroundColor: palette.isDark ? '#1F2937' : '#FFFFFF',
       flexShrink: 0,
     },
     activityRowTitle: {
       color: palette.text,
-      fontSize: 13,
-      fontWeight: '900',
+      fontSize: 14,
+      fontWeight: '800',
     },
     activityRowMeta: {
       color: palette.muted,
@@ -877,47 +913,48 @@ function createLayout(palette: any, isCompact: boolean) {
     },
     activityRowValue: {
       color: palette.text,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '900',
       maxWidth: 94,
       flexShrink: 0,
     },
     viewAll: {
-      borderWidth: 1,
-      borderColor: visibleLine,
-      backgroundColor: palette.surface,
+      borderWidth: 2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
+      backgroundColor: palette.isDark ? '#FF5C00' : '#FF5C00',
       paddingHorizontal: 14,
       paddingVertical: 6,
-      borderRadius: 15,
+      borderRadius: 999,
       flexShrink: 0,
+      ...tokens.shadows.subtle,
     },
     viewAllText: {
-      color: palette.text,
+      color: '#FFFFFF',
       fontSize: 11,
-      fontWeight: '700',
+      fontWeight: '900',
     },
     upcomingCard: {
       width: isCompact ? 128 : 142,
       minHeight: 116,
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: visibleLine,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       backgroundColor: palette.surface,
       padding: 14,
       overflow: 'hidden',
-      boxShadow: '0 6px 14px rgba(15,23,42,0.06)',
+      ...tokens.shadows.subtle,
     },
     subscriptionRow: {
       position: 'relative',
-      borderRadius: 24,
+      borderRadius: 20,
       minHeight: 112,
       padding: 18,
       gap: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: visibleLine,
+      borderWidth: 2,
+      borderColor: palette.isDark ? '#FFFFFF' : '#0A0A0A',
       backgroundColor: palette.surface,
       overflow: 'hidden',
-      boxShadow: '0 8px 18px rgba(15,23,42,0.07)',
+      ...tokens.shadows.card,
     },
     subscriptionMetaRow: {
       flexDirection: 'row',
@@ -925,7 +962,7 @@ function createLayout(palette: any, isCompact: boolean) {
       flexWrap: 'wrap',
       gap: 8,
       paddingTop: 12,
-      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopWidth: 1.5,
       borderTopColor: visibleLine,
     },
     subscriptionMetaPill: {
@@ -937,6 +974,8 @@ function createLayout(palette: any, isCompact: boolean) {
       paddingHorizontal: 10,
       borderRadius: 15,
       backgroundColor: softFill,
+      borderWidth: 1,
+      borderColor: palette.border,
       flexShrink: 1,
     },
     subscriptionStatusPill: {
@@ -947,6 +986,8 @@ function createLayout(palette: any, isCompact: boolean) {
       paddingHorizontal: 10,
       borderRadius: 15,
       backgroundColor: softFill,
+      borderWidth: 1,
+      borderColor: palette.border,
       flexShrink: 0,
     },
     subscriptionMetaText: {
@@ -957,14 +998,15 @@ function createLayout(palette: any, isCompact: boolean) {
     },
     loadingRow: {
       minHeight: 56,
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: visibleLine,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderColor: palette.border,
       backgroundColor: palette.surface,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
+      ...tokens.shadows.subtle,
     },
     loadingRowText: {
       color: palette.muted,
@@ -973,12 +1015,15 @@ function createLayout(palette: any, isCompact: boolean) {
     },
     emptyRow: {
       minHeight: 56,
-      borderRadius: 12,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderColor: '#0A0A0A',
       backgroundColor: palette.primary,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
+      ...tokens.shadows.subtle,
     },
     emptyRowText: {
       color: '#FFFFFF',
@@ -988,13 +1033,14 @@ function createLayout(palette: any, isCompact: boolean) {
     emptyOutlineRow: {
       minHeight: 56,
       borderRadius: 14,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: visibleLine,
+      borderWidth: 2,
+      borderColor: palette.border,
       backgroundColor: palette.surface,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
+      ...tokens.shadows.subtle,
     },
     emptyOutlineText: {
       color: palette.text,

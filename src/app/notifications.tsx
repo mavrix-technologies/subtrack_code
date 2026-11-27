@@ -1,3 +1,5 @@
+import { ScreenHeader } from '@/components/ui';
+import { tokens } from '@/constants/design-tokens';
 import { NotificationBadgeButton } from '@/components/common/NotificationBadgeButton';
 import { useAppData } from '@/contexts/app-data';
 import { useCurrency } from '@/contexts/currency';
@@ -11,9 +13,10 @@ import {
   getUnreadNotificationCount,
   NotificationCenterItem,
 } from '@/utils/notificationCenter';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from 'react-native-paper';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
@@ -60,13 +63,13 @@ export default function NotificationsScreen() {
   const openInvoices = invoices.filter((invoice) => invoice.status === 'overdue' || invoice.status === 'unpaid');
   const isLoading = loadingSubscriptions || loadingExpenses || loadingInvoices;
 
+  const insets = useSafeAreaInsets();
   const styles = createStyles(palette);
 
   return (
-    <View style={styles.screen}>
-      <Stack.Screen options={{ title: 'Notifications' }} />
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <ScreenHeader title="Notifications" />
       <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
@@ -74,7 +77,7 @@ export default function NotificationsScreen() {
           <View style={styles.overviewTop}>
             <View style={styles.overviewIcon}>
               <NotificationBadgeButton count={unreadCount} onPress={() => undefined} style={styles.badgePreview}>
-                <Icon source="bell-outline" size={24} color="#FFFFFF" />
+                <Icon source="bell-outline" size={24} color={palette.text} />
               </NotificationBadgeButton>
             </View>
             <View style={styles.overviewCopy}>
@@ -172,7 +175,7 @@ export default function NotificationsScreen() {
 }
 
 function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
-  const line = palette.background === palette.surface ? '#E2E8F0' : palette.line;
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
 
   return StyleSheet.create({
     screen: {
@@ -180,15 +183,18 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
       backgroundColor: palette.background,
     },
     content: {
-      padding: 20,
+      paddingHorizontal: tokens.layout.screenPadding,
+      paddingTop: tokens.spacing.md,
       paddingBottom: 120,
       gap: 16,
     },
     overview: {
-      borderRadius: 24,
-      padding: 18,
-      backgroundColor: palette.primary,
-      boxShadow: '0 12px 28px rgba(249,115,22,0.22)',
+      borderRadius: tokens.radius.card,
+      padding: tokens.spacing.lg,
+      backgroundColor: palette.pastelLavender,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
+      ...tokens.shadows.neoCard,
     },
     overviewTop: {
       flexDirection: 'row',
@@ -198,10 +204,13 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     overviewIcon: {
       width: 52,
       height: 52,
-      borderRadius: 18,
+      borderRadius: tokens.radius.squircle,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: 'rgba(255,255,255,0.16)',
+      backgroundColor: palette.surface,
+      borderWidth: 1,
+      borderColor: palette.clayBorder,
+      ...tokens.shadows.claySubtle,
     },
     badgePreview: {
       width: 44,
@@ -214,12 +223,14 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
       minWidth: 0,
     },
     kicker: {
-      color: 'rgba(255,255,255,0.82)',
+      color: palette.primary,
       fontSize: 12,
       fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
     },
     title: {
-      color: '#FFFFFF',
+      color: palette.text,
       fontSize: 24,
       fontWeight: '900',
       letterSpacing: 0,
@@ -233,40 +244,47 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     metric: {
       flex: 1,
       minHeight: 64,
-      borderRadius: 16,
+      borderRadius: tokens.radius.squircle,
       padding: 10,
-      backgroundColor: 'rgba(255,255,255,0.14)',
+      backgroundColor: palette.surface,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      ...tokens.shadows.claySubtle,
     },
     metricValue: {
-      color: '#FFFFFF',
+      color: palette.text,
       fontSize: 16,
       fontWeight: '900',
       letterSpacing: 0,
     },
     metricLabel: {
-      color: 'rgba(255,255,255,0.76)',
+      color: palette.isDark ? '#DDD6FE' : '#4C1D95',
       fontSize: 11,
       fontWeight: '800',
       marginTop: 4,
     },
     settingRow: {
       minHeight: 74,
-      borderRadius: 18,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: line,
-      padding: 14,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
+      padding: tokens.spacing.md,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
       backgroundColor: palette.surface,
+      ...tokens.shadows.neoSubtle,
     },
     settingIcon: {
-      width: 42,
-      height: 42,
-      borderRadius: 14,
+      width: 44,
+      height: 44,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: 1,
+      borderColor: palette.clayBorder,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: `${palette.primary}18`,
+      backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     settingCopy: {
       flex: 1,
@@ -279,8 +297,8 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     },
     settingMeta: {
       color: palette.muted,
-      fontSize: 11,
-      fontWeight: '700',
+      fontSize: 12,
+      fontWeight: '600',
       marginTop: 3,
     },
     filterRow: {
@@ -288,20 +306,22 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
       paddingRight: 4,
     },
     filterChip: {
-      minHeight: 36,
+      minHeight: 38,
       justifyContent: 'center',
-      borderRadius: 18,
-      paddingHorizontal: 14,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: line,
+      borderRadius: tokens.radius.full,
+      paddingHorizontal: 16,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       backgroundColor: palette.surface,
+      ...tokens.shadows.claySubtle,
     },
     filterChipActive: {
-      backgroundColor: '#111827',
-      borderColor: '#111827',
+      backgroundColor: palette.primary,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      ...tokens.shadows.clayButtonPrimary,
     },
     filterText: {
-      color: palette.muted,
+      color: palette.text,
       fontSize: 12,
       fontWeight: '800',
     },
@@ -313,20 +333,22 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     },
     itemCard: {
       minHeight: 86,
-      borderRadius: 18,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: line,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
       backgroundColor: palette.surface,
-      padding: 14,
+      padding: tokens.spacing.md,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      boxShadow: '0 6px 16px rgba(15,23,42,0.05)',
+      ...tokens.shadows.neoSubtle,
     },
     itemIcon: {
       width: 44,
       height: 44,
-      borderRadius: 14,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
@@ -356,7 +378,7 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     itemMessage: {
       color: palette.muted,
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: '600',
       lineHeight: 17,
       marginTop: 3,
     },
@@ -368,14 +390,15 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     },
     emptyCard: {
       minHeight: 150,
-      borderRadius: 20,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: line,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: palette.border,
       backgroundColor: palette.surface,
       alignItems: 'center',
       justifyContent: 'center',
       padding: 18,
       gap: 8,
+      ...tokens.shadows.neoCard,
     },
     emptyTitle: {
       color: palette.text,
@@ -386,7 +409,7 @@ function createStyles(palette: ReturnType<typeof useTheme>['palette']) {
     emptyMeta: {
       color: palette.muted,
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: '600',
       textAlign: 'center',
       lineHeight: 18,
     },

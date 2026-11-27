@@ -1,5 +1,6 @@
+import { tokens } from '@/constants/design-tokens';
 import type { SplitFriend } from '@/types/splitFriend';
-import React, { Dispatch, SetStateAction, useMemo } from 'react';
+import { Dispatch, SetStateAction, useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -22,16 +23,7 @@ export type SplitParticipantDraft = {
   friendId?: string;
 };
 
-type Palette = {
-  text: string;
-  muted: string;
-  line: string;
-  surface: string;
-  primary: string;
-  background: string;
-  inputBg: string;
-  danger: string;
-};
+import type { Palette } from '@/constants/subtrack-theme';
 
 type Props = {
   palette: Palette;
@@ -50,6 +42,7 @@ type Props = {
   totalAmt: number;
   equalShare: number;
   remaining: number;
+
 
   onPickFriend: (f: SplitFriend) => void;
   onOpenFriends: () => void;
@@ -364,22 +357,27 @@ export function SplitExpenseEditor({
 }
 
 function createStyles(palette: Palette) {
+  const highlightRim = palette.clayBorder || (palette.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)');
+
   return StyleSheet.create({
     groupLabel: {
-      fontSize: 11,
-      fontWeight: '700',
+      fontSize: 12,
+      fontWeight: '800',
       textTransform: 'uppercase',
       letterSpacing: 0.6,
       color: palette.muted,
       marginHorizontal: 16,
-      marginBottom: 6,
-      marginTop: 18,
+      marginBottom: 8,
+      marginTop: 20,
     },
     outerCard: {
       marginHorizontal: 16,
-      borderRadius: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       overflow: 'hidden',
+      ...tokens.shadows.clayCard,
     },
     sepFull: { height: StyleSheet.hairlineWidth },
     sepInBody: { height: StyleSheet.hairlineWidth, marginVertical: 4 },
@@ -394,9 +392,13 @@ function createStyles(palette: Palette) {
     toggleIconBg: {
       width: 52,
       height: 52,
-      borderRadius: 16,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       justifyContent: 'center',
       alignItems: 'center',
+      ...tokens.shadows.claySubtle,
     },
     toggleTextCol: { flex: 1, minWidth: 0, gap: 4 },
     toggleTitle: { fontSize: 17, fontWeight: '800' },
@@ -412,15 +414,18 @@ function createStyles(palette: Palette) {
 
     splitSegmentRail: {
       flexDirection: 'row',
-      borderRadius: 10,
-      borderWidth: StyleSheet.hairlineWidth,
-      padding: 3,
-      gap: 3,
+      borderRadius: tokens.radius.full,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.inputBg,
+      padding: 4,
+      gap: 4,
+      ...tokens.shadows.inset,
     },
     splitSegmentBtn: {
       flex: 1,
       paddingVertical: 8,
-      borderRadius: 8,
+      borderRadius: tokens.radius.full,
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: 36,
@@ -428,42 +433,54 @@ function createStyles(palette: Palette) {
     splitSegmentTxt: { fontSize: 13, fontWeight: '800' },
 
     summaryPanel: {
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      ...tokens.shadows.claySubtle,
     },
     summaryOneLine: { fontSize: 14, fontWeight: '800' },
     summaryOneLineMuted: { fontSize: 13, fontWeight: '600' },
 
     peopleHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
     countPill: {
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: 12,
-      paddingHorizontal: 10,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      borderRadius: tokens.radius.full,
+      backgroundColor: palette.surface,
+      paddingHorizontal: 12,
       paddingVertical: 5,
       minWidth: 36,
       alignItems: 'center',
+      ...tokens.shadows.claySubtle,
     },
     countPillText: { fontSize: 14, fontWeight: '800' },
 
     personList: { gap: 14 },
 
     personCard: {
-      borderRadius: 16,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.card,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       padding: 16,
       gap: 14,
+      ...tokens.shadows.claySubtle,
     },
     personCardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
     avatar: {
       width: 46,
       height: 46,
-      borderRadius: 23,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
       justifyContent: 'center',
       alignItems: 'center',
       marginTop: 22,
       flexShrink: 0,
+      ...tokens.shadows.claySubtle,
     },
     avatarChar: { color: '#fff', fontSize: 16, fontWeight: '800' },
     roleLabel: {
@@ -474,30 +491,40 @@ function createStyles(palette: Palette) {
     },
     nameField: {
       minHeight: 50,
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.input,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.inputBg,
       paddingHorizontal: 14,
-      fontSize: 17,
+      fontSize: 16,
       fontWeight: '600',
       paddingVertical: 12,
+      ...tokens.shadows.inset,
     },
     iconBtnCircle: {
       marginTop: 22,
       width: 42,
       height: 42,
-      borderRadius: 21,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       justifyContent: 'center',
       alignItems: 'center',
+      ...tokens.shadows.claySubtle,
     },
 
     shareBand: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.squircle,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       paddingVertical: 11,
-      paddingHorizontal: 12,
+      paddingHorizontal: 14,
+      ...tokens.shadows.claySubtle,
     },
     fieldCaption: { fontSize: 12, fontWeight: '700' },
     shareAmount: { fontSize: 17, fontWeight: '800' },
@@ -506,11 +533,14 @@ function createStyles(palette: Palette) {
     amtRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: 12,
+      borderRadius: tokens.radius.input,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.inputBg,
+      paddingHorizontal: 14,
       minHeight: 46,
       gap: 6,
+      ...tokens.shadows.inset,
     },
     amtSymbol: { fontSize: 16, fontWeight: '800', flexShrink: 0 },
     personAmtInput: { flex: 1, fontSize: 17, fontWeight: '700', paddingVertical: 10 },
@@ -518,12 +548,15 @@ function createStyles(palette: Palette) {
     contactStack: { gap: 8 },
     contactField: {
       minHeight: 50,
-      borderRadius: 12,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: tokens.radius.input,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.inputBg,
       paddingHorizontal: 14,
       fontSize: 16,
-      fontWeight: '500',
+      fontWeight: '600',
       paddingVertical: 12,
+      ...tokens.shadows.inset,
     },
     savedTagRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
     savedTag: { fontSize: 13, fontWeight: '700' },
@@ -536,11 +569,14 @@ function createStyles(palette: Palette) {
       justifyContent: 'center',
       gap: 10,
       minHeight: 54,
-      borderRadius: 14,
-      borderWidth: 2,
+      borderRadius: tokens.radius.button,
+      borderWidth: tokens.border.width,
+      borderColor: highlightRim,
+      backgroundColor: palette.surface,
       paddingHorizontal: 16,
-      marginTop: 2,
+      marginTop: 4,
+      ...tokens.shadows.claySubtle,
     },
-    addPersonBtnTxt: { fontSize: 16, fontWeight: '800' },
+    addPersonBtnTxt: { fontSize: 16, fontWeight: '800', color: palette.primary },
   });
 }
